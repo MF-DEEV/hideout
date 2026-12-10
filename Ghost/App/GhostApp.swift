@@ -1,4 +1,5 @@
 import AppKit
+import KeyboardShortcuts
 import SwiftUI
 
 enum WindowID {
@@ -13,6 +14,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !AppState.isRunningTests else { return }
         state.launch()
+        KeyboardShortcuts.onKeyUp(for: .goGhost) { [state] in
+            Task { await state.toggleGhostMode() }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -33,7 +37,7 @@ struct GhostApp: App {
                 .environment(state)
                 .privateWindow()
         } label: {
-            MenuBarLabel(isEnabled: state.isEnabled)
+            MenuBarLabel(isEnabled: state.isEnabled, isSharing: state.monitor.isSharing)
         }
         .menuBarExtraStyle(.window)
 

@@ -78,6 +78,15 @@ final class AppState {
         monitor.start(journalHasFocus: journal.value.focusTurnedOn)
     }
 
+    /// "Go Ghost": starts manual mode, or ends the share if one is going.
+    func toggleGhostMode() async {
+        if monitor.isSharing {
+            await monitor.endByUser()
+        } else {
+            await monitor.setManual(true)
+        }
+    }
+
     private static func bundledSignatures() -> [Signature] {
         do {
             return try SignatureFile.load().signatures

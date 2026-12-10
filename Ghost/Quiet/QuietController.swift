@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import os
 
 /// Runs a shortcut by name. A protocol so tests can count calls instead of changing Focus.
@@ -79,10 +80,11 @@ final class QuietController {
 }
 
 /// The journal in memory, saved on every change.
+@Observable
 @MainActor
 final class JournalBox {
     private(set) var value: RestoreJournal
-    private let store: JournalStore
+    @ObservationIgnored private let store: JournalStore
 
     init(store: JournalStore = JournalStore()) {
         self.store = store
