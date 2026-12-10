@@ -54,9 +54,11 @@ struct WatchTrackerTests {
 
     @Test func anotherSensitiveWindowWarnsAgain() {
         var t = WatchTracker()
-        _ = t.update(front: env, reason: .sensitiveTitle, hideAgain: false)
+        _ = t.update(front: env, reason: .sensitiveTitle, hideAgain: false, matched: [".env"])
         let key = FrontWindow(bundleID: "com.apple.TextEdit", pid: 5, title: "id_rsa")
-        #expect(t.update(front: key, reason: .sensitiveTitle, hideAgain: false) == .warn(.sensitiveTitle))
+        #expect(
+            t.update(front: key, reason: .sensitiveTitle, hideAgain: false, matched: ["id_rsa"])
+                == .warn(.sensitiveTitle))
     }
 
     @Test func hidesAgainOnceThenLetsTheUserHaveIt() {
@@ -146,5 +148,41 @@ struct WatchControllerTests {
         let settings = try JSONDecoder().decode(WatchSettings.self, from: data)
         #expect(settings.titlePatterns == ["secret"])
         #expect(settings.isEnabled && settings.playSound && !settings.hideAgain)
+    }
+}
+
+@MainActor
+struct WatchGatingTests {
+    @Test func hideAgainNeedsPermissionFromTheMonitor() {
+        var settings = WatchSettings.defaults
+        settings.hideAgain = true
+        let store = WatchStore(
+            url: FileManager.default.temporaryDirectory
+                .appendingPathComponent("ghost-tests-\(UUID().uuidString)/watch.json"))
+        store.save(settings)
+        let watch = WatchController(store: store)
+        watch.playSound = {}
+        let pid = watch.check(
+            front: FrontWindow(bundleID: "com.apple.MobileSMS", pid: 9, title: ""),
+            privateBundleIDs: ["com.apple.MobileSMS"], protectedPIDs: [], allowHideAgain: false)
+        #expect(pid == nil)
+        #expect(watch.isAlerting)
+    }
+
+    @Test func turningWatchOffForgetsTheTracker() {
+        let store = WatchStore(
+            url: FileManager.default.temporaryDirectory
+                .appendingPathComponent("ghost-tests-\(UUID().uuidString)/watch.json"))
+        store.save(.defaults)
+        let watch = WatchController(store: store)
+        var sounds = 0
+        watch.playSound = { sounds += 1 }
+        let env = FrontWindow(bundleID: nil, pid: 5, title: ".env")
+        watch.check(front: env, privateBundleIDs: [], protectedPIDs: [])
+        watch.updateSettings { $0.isEnabled = false }
+        watch.check(front: env, privateBundleIDs: [], protectedPIDs: [])
+        watch.updateSettings { $0.isEnabled = true }
+        watch.check(front: env, privateBundleIDs: [], protectedPIDs: [])
+        #expect(sounds == 2)
     }
 }

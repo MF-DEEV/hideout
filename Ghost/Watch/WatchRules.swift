@@ -48,6 +48,11 @@ enum WatchReason: Equatable, Sendable {
 }
 
 enum WatchMatcher {
+    /// The patterns found in a title, in list order.
+    static func matchedPatterns(in title: String, patterns: [String]) -> [String] {
+        patterns.filter { !$0.isEmpty && title.localizedCaseInsensitiveContains($0) }
+    }
+
     static func reason(
         for front: FrontWindow, privateBundleIDs: Set<String>, patterns: [String]
     ) -> WatchReason? {
@@ -64,12 +69,13 @@ enum WatchMatcher {
 /// Decides when to warn, so Ghost warns once per thing that comes to the front instead of
 /// every second, and stops fighting the user who keeps going back to an app.
 struct WatchTracker: Equatable, Sendable {
+    /// What counts as "the same thing in front". A private app is keyed by its PID alone, and a
+    /// sensitive window by the patterns it matched, so a title that changes (a new chat, a dirty
+    /// marker, a ticking timer) doesn't warn again. No title is kept.
     struct Key: Hashable, Sendable {
         var pid: Int32
         var reason: WatchReason
-        /// A hash of the title, so two sensitive windows of one app warn separately
-        /// without keeping the title.
-        var titleHash: Int
+        var matched: [String]
     }
 
     enum Action: Equatable, Sendable {
@@ -84,13 +90,15 @@ struct WatchTracker: Equatable, Sendable {
     private(set) var allowed: Set<Int32> = []
     private var warnedHides: Set<Int32> = []
 
-    mutating func update(front: FrontWindow?, reason: WatchReason?, hideAgain: Bool) -> Action {
+    mutating func update(
+        front: FrontWindow?, reason: WatchReason?, hideAgain: Bool, matched: [String] = []
+    ) -> Action {
         guard let front, let reason else {
             current = nil
             isAlerting = false
             return .none
         }
-        let key = Key(pid: front.pid, reason: reason, titleHash: front.title.hashValue)
+        let key = Key(pid: front.pid, reason: reason, matched: reason == .privateApp ? [] : matched)
         guard key != current else { return .none }
         current = key
         isAlerting = true

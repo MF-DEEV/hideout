@@ -120,7 +120,11 @@ final class SharingMonitor {
         let visible = front.flatMap { $0.pid == ownPID ? nil : $0 }
         let privateIDs = Set(
             curtain.settings.rules.filter { $0.isEnabled && $0.action == .hideApp }.map(\.bundleID))
-        if let pid = watch.check(front: visible, privateBundleIDs: privateIDs, protectedPIDs: protectedPIDs()) {
+        let allowHideAgain = curtain.isDrawn && !session.sources.isEmpty
+        if let pid = watch.check(
+            front: visible, privateBundleIDs: privateIDs, protectedPIDs: protectedPIDs(),
+            allowHideAgain: allowHideAgain)
+        {
             curtain.hideAgain(pid: pid)
         }
     }
@@ -176,7 +180,10 @@ final class SharingMonitor {
     private func takeSnapshot() async -> SystemSnapshot {
         let argumentNames = matcher.processNamesNeedingArguments
         let apps = AXWindowTitles.runningApps(named: matcher.accessibilityOwners)
-        let frontApp = session.isSharing && watch?.settings.isEnabled == true ? FrontWindowReader.frontApp() : nil
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        let frontApp =
+            session.isSharing && watch?.settings.isEnabled == true
+            ? FrontWindowReader.frontApp().flatMap { $0.pid == ownPID ? nil : $0 } : nil
         return await Task.detached(priority: .utility) {
             SystemSnapshot(
                 time: Date(),

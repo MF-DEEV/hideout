@@ -29,8 +29,13 @@ final class WatchController {
 
     /// One look at the front window while sharing. Returns the PID to hide again, if any.
     @discardableResult
-    func check(front: FrontWindow?, privateBundleIDs: Set<String>, protectedPIDs: Set<Int32>) -> Int32? {
+    /// - Parameter allowHideAgain: false in manual mode (Ghost can't tell which app shares) and
+    ///   while the private apps aren't hidden ("again" means after Hide Private Apps).
+    func check(
+        front: FrontWindow?, privateBundleIDs: Set<String>, protectedPIDs: Set<Int32>, allowHideAgain: Bool = true
+    ) -> Int32? {
         guard settings.isEnabled else {
+            tracker.reset()
             isAlerting = false
             return nil
         }
@@ -40,7 +45,9 @@ final class WatchController {
                 for: front, privateBundleIDs: protectedPIDs.contains(front.pid) ? [] : privateBundleIDs,
                 patterns: settings.titlePatterns)
         }
-        let action = tracker.update(front: front, reason: reason, hideAgain: settings.hideAgain)
+        let matched = front.map { WatchMatcher.matchedPatterns(in: $0.title, patterns: settings.titlePatterns) } ?? []
+        let action = tracker.update(
+            front: front, reason: reason, hideAgain: settings.hideAgain && allowHideAgain, matched: matched)
         isAlerting = tracker.isAlerting
         switch action {
         case .none:
