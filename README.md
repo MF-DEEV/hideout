@@ -2,7 +2,7 @@
 
 Working name. Ghost is a macOS menu bar app that gets your Mac ready for screen sharing. When you start sharing, it turns on Focus, offers to hide the apps you marked as private, and warns you if something sensitive comes up on screen. When you stop, it puts everything back.
 
-Status: early skeleton. It sits in the menu bar and walks you through the permissions, but it doesn't detect sharing yet. The plan is in [docs/PLAN.md](docs/PLAN.md) (in Polish).
+Status: early. Ghost notices when you share your screen in Chrome (Meet and other sites) or Zoom, or record it, and turns on Do Not Disturb until you stop. Press ⌃⌥⌘G (Go Ghost) to turn it on by hand for any other app. Hiding private apps comes next. The plan is in [docs/PLAN.md](docs/PLAN.md) (in Polish).
 
 Requires macOS 26 or newer.
 

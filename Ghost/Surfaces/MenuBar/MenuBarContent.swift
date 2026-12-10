@@ -47,7 +47,7 @@ enum GhostStatus: Equatable {
     var title: LocalizedStringKey {
         switch self {
         case .off: "Off"
-        case .watching: "Watching for screen sharing"
+        case .watching: "Watching for sharing"
         case .manual: "Ghost mode is on"
         case .sharing: "You're sharing your screen"
         case .holding: "Sharing seems paused"
@@ -142,12 +142,14 @@ private struct GhostModeButton: View {
         Button(action: action) {
             HStack {
                 Text(isSharing ? "Done Sharing" : "Go Ghost")
+                    .fontWeight(.medium)
                 Spacer()
                 if let shortcut = KeyboardShortcuts.getShortcut(for: .goGhost) {
                     Text(shortcut.description)
-                        .foregroundStyle(.secondary)
+                        .opacity(0.8)
                 }
             }
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)
