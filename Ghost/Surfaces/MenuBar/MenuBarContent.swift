@@ -76,7 +76,25 @@ enum GhostStatus: Equatable {
 /// The window that drops down from the menu bar icon.
 struct MenuBarContent: View {
     @Environment(AppState.self) private var state
-    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            GhostControls()
+            Divider()
+            GhostFooter()
+        }
+        .padding(16)
+        .frame(width: 300)
+        .environment(\.controlActiveState, .key)
+        .onAppear { state.permissions.refresh() }
+    }
+}
+
+/// Status, the Ghost switch and the actions. Shared by the menu bar window and the notch.
+struct GhostControls: View {
+    /// The notch shows a power button instead of the switch.
+    var usesPowerButton = false
+    @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -97,9 +115,21 @@ struct MenuBarContent: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Toggle("Ghost", isOn: $state.isEnabled)
-                    .toggleStyle(.switch)
-                    .labelsHidden()
+                if usesPowerButton {
+                    Button {
+                        state.isEnabled.toggle()
+                    } label: {
+                        Image(systemName: "power")
+                            .foregroundStyle(state.isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    }
+                    .buttonStyle(.glass)
+                    .accessibilityLabel(state.isEnabled ? "Turn Ghost off" : "Turn Ghost on")
+                    .help(state.isEnabled ? "Turn Ghost off" : "Turn Ghost on")
+                } else {
+                    Toggle("Ghost", isOn: $state.isEnabled)
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                }
             }
 
             if state.isEnabled {
@@ -127,7 +157,7 @@ struct MenuBarContent: View {
 
             if missingCount > 0 {
                 Button {
-                    openWindow.bringUp(WindowID.onboarding)
+                    AppWindows.show(.onboarding, state: state)
                 } label: {
                     Label {
                         Text(missingCount == 1 ? "1 permission missing" : "\(missingCount) permissions missing")
@@ -139,21 +169,7 @@ struct MenuBarContent: View {
                 }
                 .buttonStyle(.glass)
             }
-
-            Divider()
-
-            HStack {
-                Button("Settings…") { openWindow.bringUp(WindowID.settings) }
-                    .keyboardShortcut(",")
-                Spacer()
-                Button("Quit Ghost") { NSApp.terminate(nil) }
-                    .keyboardShortcut("q")
-            }
         }
-        .padding(16)
-        .frame(width: 300)
-        .environment(\.controlActiveState, .key)
-        .onAppear { state.permissions.refresh() }
     }
 
     private var missingCount: Int {
@@ -161,6 +177,20 @@ struct MenuBarContent: View {
             let status = state.permissions.status(of: $0)
             return status == .missing || status == .needsRelaunch
         }.count
+    }
+}
+
+struct GhostFooter: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        HStack {
+            Button("Settings…") { AppWindows.show(.settings, state: state) }
+                .keyboardShortcut(",")
+            Spacer()
+            Button("Quit Ghost") { NSApp.terminate(nil) }
+                .keyboardShortcut("q")
+        }
     }
 }
 

@@ -10,6 +10,7 @@ Ghost (working name) is a native macOS menu bar app that gets a Mac ready for sc
 - 2026-12-10: M2 detection and Quiet on `feat/m2-detection-quiet`: signatures in `Ghost/Resources/signatures.json`, a 1 s poll, a sharing session with hold and manual mode, Do Not Disturb through the shortcuts, a restore journal, the Go Ghost hotkey (⌃⌥⌘G). Checked end to end with a real Chrome share, a `kill -9` mid-share and a Focus that was already on.
 - 2026-12-10: M3 Curtain on `feat/m3-curtain`: rules in `curtain.json`, Hide Private Apps (⌃⌥⌘P or the menu) hides whole apps and minimizes windows by title, a desktop cover, restore on share end, quit and after a crash. The sharing app is never hidden. Checked end to end with Calculator and TextEdit test rules.
 - 2026-12-10: M4 Watch on `feat/m4-watch`: while sharing, a private app or a sensitive title (`.env`, `id_rsa`, Bank...) in front plays a sound and turns the menu bar icon red; optionally Ghost hides the app again once. Settings in `watch.json`. Checked end to end with TextEdit and Calculator.
+- 2026-12-10: M5 notch on `feat/m5-notch`: Settings → General → Show Ghost: menu bar, around the notch (a glass pill on screens without one), or nowhere. Switches live. Settings and Setup are AppKit windows (`AppWindows`) so any surface can open them; reopening Ghost from Finder opens Settings.
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 
 Read these before starting:
@@ -98,10 +99,11 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 - `scripts/check.sh` is the local CI.
 - Bundle identifier: `io.github.mf-deev.ghost`. Designated requirement: `identifier "io.github.mf-deev.ghost" and certificate leaf = H"7ac035f3b3aad9d49b1565176ebc6494d376dd37"`.
 - Ghost's windows use `sharingType = .none`, so screenshots of them come out empty. For screenshots, run a Debug build with `-GhostAllowCapture YES`: `open -n build/DerivedData/Build/Products/Debug/Ghost.app --args -GhostAllowCapture YES`.
-- Ghost has no Dock icon, so its windows can open behind other apps; `WindowFront.raise` orders them up. Synthetic AppleScript clicks don't activate Ghost, real clicks do (`spike/bin/click`).
+- Ghost has no Dock icon, so its windows can open behind other apps; `AppWindows.show` orders them up. Synthetic AppleScript clicks don't activate Ghost, real clicks do (`spike/bin/click`).
 - `scripts/e2e-share.sh launch|start|stop|quit` drives a real Chrome screen share (separate profile, no sign-in, `spike/share-test.html`), which is enough to test detection and Quiet end to end without a call.
 - Ghost logs to the unified log under the subsystem `io.github.mf-deev.ghost`: `/usr/bin/log stream --level info --predicate 'subsystem == "io.github.mf-deev.ghost"'` (zsh has its own `log` builtin, so use the full path).
 - The restore journal lives in `~/Library/Application Support/Ghost/journal.json` and is deleted when there's nothing to undo.
+- The notch panel is a non-activating `NSPanel` at level `statusBar + 1`. `isFloatingPanel` resets the level, so it must be set first; below the status bar level macOS pushes the window out from under the menu bar. SwiftUI's switch knob doesn't draw in this clear panel, so the notch uses a power button.
 - Screen Recording applies only after Ghost restarts. Onboarding shows "Restart Ghost" when System Settings says yes but window titles are still empty.
 
 ## Code conventions

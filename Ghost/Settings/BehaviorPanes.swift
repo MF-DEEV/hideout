@@ -1,13 +1,32 @@
+import AppKit
 import KeyboardShortcuts
 import ServiceManagement
 import SwiftUI
 
 struct GeneralPane: View {
+    @Environment(AppState.self) private var state
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
     var body: some View {
+        @Bindable var state = state
         Form {
+            Section {
+                Toggle("Menu bar", isOn: $state.showInMenuBar)
+                    .disabled(state.hideEverywhere)
+                Toggle(hasNotch ? "Around the notch" : "Pill at the top of the screen", isOn: $state.showInNotch)
+                    .disabled(state.hideEverywhere)
+                Toggle("Nowhere, use shortcuts only", isOn: $state.hideEverywhere)
+            } header: {
+                Text("Show Ghost")
+            } footer: {
+                Text(
+                    state.hasNoSurface
+                        ? "To get back here, open Ghost again from Applications or Spotlight."
+                        : "The menu bar icon can end up behind the notch when the menu bar is full."
+                )
+                .foregroundStyle(.secondary)
+            }
             Section {
                 Toggle("Open Ghost when you log in", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in setLaunchAtLogin(on) }
@@ -23,8 +42,18 @@ struct GeneralPane: View {
                 Text("Turns Ghost mode on before you share, or puts everything back when you're done.")
                     .foregroundStyle(.secondary)
             }
+            Section {
+                HStack {
+                    Spacer()
+                    Button("Quit Ghost") { NSApp.terminate(nil) }
+                }
+            }
         }
         .formStyle(.grouped)
+    }
+
+    private var hasNotch: Bool {
+        NSScreen.screens.contains { $0.safeAreaInsets.top > 0 }
     }
 
     private func setLaunchAtLogin(_ on: Bool) {

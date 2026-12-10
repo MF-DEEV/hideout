@@ -55,7 +55,6 @@ private struct SettingsPaneView: View {
 
 private struct PermissionsPane: View {
     @Environment(AppState.self) private var state
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Form {
@@ -66,7 +65,7 @@ private struct PermissionsPane: View {
                     .foregroundStyle(.secondary)
             }
             Section {
-                Button("Show Setup Again…") { openWindow.bringUp(WindowID.onboarding) }
+                Button("Show Setup Again…") { AppWindows.show(.onboarding, state: state) }
             }
         }
         .formStyle(.grouped)

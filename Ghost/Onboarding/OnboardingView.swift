@@ -3,7 +3,6 @@ import SwiftUI
 /// First launch: what Ghost does, then the three things it needs from macOS.
 struct OnboardingView: View {
     @Environment(AppState.self) private var state
-    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,10 +44,7 @@ struct OnboardingView: View {
             .padding(.bottom, 20)
         }
         .frame(width: 560)
-        .onAppear {
-            state.permissions.beginWatching()
-            WindowFront.raise(WindowID.onboarding)
-        }
+        .onAppear { state.permissions.beginWatching() }
         .onDisappear {
             state.permissions.endWatching()
             // Closing the window counts as "later", but a restart for Screen Recording
@@ -61,6 +57,6 @@ struct OnboardingView: View {
 
     private func finish() {
         state.finishedOnboarding = true
-        dismissWindow(id: WindowID.onboarding)
+        AppWindows.close(.onboarding)
     }
 }
