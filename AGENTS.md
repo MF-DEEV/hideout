@@ -28,9 +28,9 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 
 ## Git rules
 
-- Never commit to or push to `main`. If `main` does not exist yet, ask Dawid; don't create it.
-- Until `main` exists, the GitHub default branch is `docs/project-plan`. It holds the planning docs. Branch from it, and don't push new work to it.
-- Work on `feat/`, `fix/`, `docs/` or `spike/` branches. Everything M0 produces (`docs/M0-RESULTS.md`, `docs/m0/` screenshots, scrubbed fixtures, `scripts/scrub`, the `spike/` code including `spike/share-test.html`) reaches the main line through a pull request, like everything else. The `spike/` code stays in the repo for reference but never becomes part of the app target.
+- Never commit to or push to `main`. It changes only through pull requests that Dawid merges.
+- `main` starts with an empty bootstrap commit, and the planning docs arrive with the `docs/project-plan` pull request. If that PR isn't merged yet, branch from `docs/project-plan` instead of `main`, and don't push to it.
+- Work on `feat/`, `fix/`, `docs/` or `spike/` branches. Everything M0 produces (`docs/M0-RESULTS.md`, `docs/m0/` screenshots, scrubbed fixtures, `scripts/scrub`, the `spike/` code including `spike/share-test.html`) reaches `main` through a pull request, like everything else. The `spike/` code stays in the repo for reference but never becomes part of the app target.
 - Don't open a pull request unless Dawid asks. When asked, open it as a draft.
 - No AI attribution anywhere: no `Co-Authored-By` lines, no "Generated with" taglines, no `--author` overrides. Commits use Dawid's git identity (`Dawid Buszta <344369893+MF-DEEV@users.noreply.github.com>`, already the global git config).
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`.
