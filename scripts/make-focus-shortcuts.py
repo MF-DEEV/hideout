@@ -1,0 +1,56 @@
+#!/usr/bin/env -S python3 -I
+"""Write Ghost's two Focus shortcuts and sign them for import.
+
+Usage: scripts/make-focus-shortcuts.py <out-dir>
+Writes "Ghost Focus On.shortcut" and "Ghost Focus Off.shortcut" to <out-dir>.
+Each holds one "Set Focus" action for Do Not Disturb. `shortcuts sign --mode anyone`
+makes them importable with one click. The signed files are build output, not committed.
+"""
+
+import pathlib
+import plistlib
+import subprocess
+import sys
+import tempfile
+
+DND = {"Identifier": "com.apple.donotdisturb.mode.default", "DisplayString": "Do Not Disturb"}
+
+
+def workflow(turn_on: bool) -> dict:
+    params = {"Enabled": 1 if turn_on else 0, "FocusModes": DND}
+    if turn_on:
+        params["AssertionType"] = "Turned Off"
+    return {
+        "WFWorkflowClientVersion": "2700",
+        "WFWorkflowMinimumClientVersion": 900,
+        "WFWorkflowIcon": {"WFWorkflowIconStartColor": 463140863, "WFWorkflowIconGlyphNumber": 59511},
+        "WFWorkflowTypes": [],
+        "WFWorkflowInputContentItemClasses": [],
+        "WFWorkflowImportQuestions": [],
+        "WFWorkflowActions": [
+            {"WFWorkflowActionIdentifier": "is.workflow.actions.dnd.set", "WFWorkflowActionParameters": params}
+        ],
+    }
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    out = pathlib.Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, turn_on in (("Ghost Focus On", True), ("Ghost Focus Off", False)):
+            unsigned = pathlib.Path(tmp) / f"{name}.shortcut"
+            with open(unsigned, "wb") as f:
+                plistlib.dump(workflow(turn_on), f, fmt=plistlib.FMT_BINARY)
+            signed = out / f"{name}.shortcut"
+            subprocess.run(
+                ["shortcuts", "sign", "--mode", "anyone", "-i", str(unsigned), "-o", str(signed)],
+                check=True,
+                capture_output=True,
+            )
+            print(signed)
+
+
+if __name__ == "__main__":
+    main()
