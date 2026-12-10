@@ -50,5 +50,15 @@ extension OpenWindowAction {
     func bringUp(_ id: String) {
         callAsFunction(id: id)
         NSApp.activate()
+        // An accessory app isn't always allowed to come forward (seen on macOS 26.6.2 when
+        // another app was frontmost). Order the window up by hand once SwiftUI has made it.
+        DispatchQueue.main.async {
+            guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id) == true }) else {
+                return
+            }
+            window.orderFrontRegardless()
+            window.makeKey()
+            NSApp.activate()
+        }
     }
 }

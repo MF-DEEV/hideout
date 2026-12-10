@@ -52,6 +52,7 @@ struct PermissionRow: View {
             } icon: {
                 Image(systemName: permission.symbol)
                     .foregroundStyle(.tint)
+                    .frame(width: 22)
             }
         }
         .accessibilityElement(children: .contain)
@@ -66,7 +67,7 @@ private struct StatusControl: View {
     var body: some View {
         switch status {
         case .granted:
-            Label("Allowed", systemImage: "checkmark.circle.fill")
+            Label(permission == .focusShortcuts ? "Installed" : "Allowed", systemImage: "checkmark.circle.fill")
                 .labelStyle(.titleAndIcon)
                 .foregroundStyle(.green)
                 .contentTransition(.symbolEffect(.replace))

@@ -41,14 +41,15 @@ struct MenuBarContent: View {
                 Button {
                     openWindow.bringUp(WindowID.onboarding)
                 } label: {
-                    Label(
-                        missingCount == 1 ? "1 permission missing" : "\(missingCount) permissions missing",
-                        systemImage: "exclamationmark.triangle.fill"
-                    )
+                    Label {
+                        Text(missingCount == 1 ? "1 permission missing" : "\(missingCount) permissions missing")
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(.glass)
-                .tint(.orange)
             }
 
             Divider()
