@@ -6,6 +6,8 @@ struct SystemSnapshot: Sendable {
     var windows: [WindowInfo]
     var processes: [RunningProcess]
     var axTitles: [AXWindowTitle] = []
+    /// The app and window in front. Only read while sharing.
+    var front: FrontWindow?
 }
 
 /// What one snapshot says about sharing. Holds no state; `SharingSession` adds time.

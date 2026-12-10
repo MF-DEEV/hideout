@@ -95,10 +95,7 @@ struct SettingsPaneTests {
             ])
     }
 
-    @Test func onlyPlaceholderPanesDescribeWhatsComing() {
-        for pane in SettingsPane.allCases {
-            let isPlaceholder = pane == .watch
-            #expect((pane.upcoming != nil) == isPlaceholder)
-        }
+    @Test func noPlaceholderPanesLeft() {
+        #expect(SettingsPane.allCases.allSatisfy { $0.upcoming == nil })
     }
 }

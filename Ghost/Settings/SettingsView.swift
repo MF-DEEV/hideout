@@ -34,6 +34,8 @@ private struct SettingsPaneView: View {
             QuietPane()
         case .curtain:
             CurtainPane()
+        case .watch:
+            WatchPane()
         case .permissions:
             PermissionsPane()
         case .about:

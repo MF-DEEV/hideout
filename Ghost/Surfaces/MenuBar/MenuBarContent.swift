@@ -4,11 +4,29 @@ import SwiftUI
 struct MenuBarLabel: View {
     let isEnabled: Bool
     let isSharing: Bool
+    var isAlerting = false
 
     var body: some View {
-        Image(systemName: symbol)
-            .accessibilityLabel(label)
+        if isAlerting, let alert = Self.alertImage {
+            // Menu bar images are drawn as templates (one color). The warning needs red, so it's
+            // a non-template image.
+            Image(nsImage: alert)
+                .accessibilityLabel("Ghost, something private is on screen")
+        } else {
+            Image(systemName: symbol)
+                .accessibilityLabel(label)
+        }
     }
+
+    private static let alertImage: NSImage? = {
+        let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+            .applying(.init(paletteColors: [.white, .systemRed]))
+        let image = NSImage(
+            systemSymbolName: "eye.trianglebadge.exclamationmark.fill", accessibilityDescription: nil)?
+            .withSymbolConfiguration(config)
+        image?.isTemplate = false
+        return image
+    }()
 
     private var symbol: String {
         guard isEnabled else { return "eye" }
@@ -87,6 +105,15 @@ struct MenuBarContent: View {
             if state.isEnabled {
                 GhostModeButton(isSharing: state.monitor.isSharing) {
                     Task { await state.toggleGhostMode() }
+                }
+                if state.monitor.isSharing, state.watch.isAlerting {
+                    Label {
+                        Text("Something private is in front")
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                    }
+                    .font(.callout)
                 }
                 if state.monitor.isSharing {
                     CurtainButton()

@@ -38,8 +38,7 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
     /// What the pane will hold, shown until it gets real settings.
     var upcoming: LocalizedStringKey? {
         switch self {
-        case .watch: "What Ghost warns you about while you share."
-        case .general, .detection, .quiet, .curtain, .permissions, .about: nil
+        case .general, .detection, .quiet, .curtain, .watch, .permissions, .about: nil
         }
     }
 }

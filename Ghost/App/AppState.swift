@@ -18,6 +18,7 @@ final class AppState {
     @ObservationIgnored let journal: JournalBox
     private(set) var monitor: SharingMonitor!
     let curtain: CurtainController
+    let watch: WatchController
 
     /// Ghost reacts to screen sharing only while this is on.
     var isEnabled: Bool {
@@ -46,6 +47,7 @@ final class AppState {
         permissions: PermissionsModel = PermissionsModel(),
         journal: JournalBox = JournalBox(),
         curtainStore: CurtainStore = CurtainStore(),
+        watchStore: WatchStore = WatchStore(),
         signatures: [Signature]? = nil,
         runner: ShortcutRunning = ShortcutsCLI()
     ) {
@@ -53,6 +55,7 @@ final class AppState {
         self.permissions = permissions
         self.journal = journal
         curtain = CurtainController(journal: journal, store: curtainStore)
+        watch = WatchController(store: watchStore)
         defaults.register(defaults: [
             Key.isEnabled: true, Key.finishedOnboarding: false, Key.detectCalls: true, Key.detectRecordings: true,
             Key.quietWhileSharing: true,
@@ -66,7 +69,7 @@ final class AppState {
         let loaded = signatures ?? Self.bundledSignatures()
         let matcher = SignatureMatcher(signatures: loaded, ownPID: ProcessInfo.processInfo.processIdentifier)
         let quiet = QuietController(runner: runner, journal: journal)
-        monitor = SharingMonitor(matcher: matcher, quiet: quiet, curtain: curtain) { [unowned self] in
+        monitor = SharingMonitor(matcher: matcher, quiet: quiet, curtain: curtain, watch: watch) { [unowned self] in
             self.monitorSettings
         }
     }
