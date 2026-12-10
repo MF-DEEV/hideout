@@ -77,6 +77,9 @@ final class AppState {
     }
 
     let notch = NotchController()
+
+    /// No surface is on, whether through "nowhere" or by turning both off.
+    var hasNoSurface: Bool { hideEverywhere || (!showInMenuBar && !showInNotch) }
     @ObservationIgnored private var launched = false
 
     init(

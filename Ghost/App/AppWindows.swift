@@ -16,7 +16,7 @@ enum AppWindows {
     static func show(_ kind: Kind, state: AppState) {
         let window = open[kind] ?? make(kind, state: state)
         open[kind] = window
-        if !window.isVisible { window.center() }
+        if window.isMiniaturized { window.deminiaturize(nil) }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
         // An accessory app isn't always allowed to come forward (seen on macOS 26.6.2).
@@ -40,6 +40,8 @@ enum AppWindows {
             window.toolbar = NSToolbar(identifier: "settings")
             window.toolbarStyle = .unified
             window.setContentSize(NSSize(width: 720, height: 480))
+            // Reopen where the user left it; center only the first time.
+            if !window.setFrameUsingName("GhostSettings") { window.center() }
             window.setFrameAutosaveName("GhostSettings")
         case .onboarding:
             let controller = NSHostingController(rootView: OnboardingView().environment(state))
@@ -49,6 +51,7 @@ enum AppWindows {
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
             window.title = String(localized: "Welcome to Ghost")
+            window.center()
         }
         window.isReleasedWhenClosed = false
         window.sharingType = CapturePolicy.sharingType

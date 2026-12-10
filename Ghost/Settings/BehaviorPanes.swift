@@ -21,7 +21,7 @@ struct GeneralPane: View {
                 Text("Show Ghost")
             } footer: {
                 Text(
-                    state.hideEverywhere
+                    state.hasNoSurface
                         ? "To get back here, open Ghost again from Applications or Spotlight."
                         : "The menu bar icon can end up behind the notch when the menu bar is full."
                 )
@@ -41,6 +41,12 @@ struct GeneralPane: View {
             } footer: {
                 Text("Turns Ghost mode on before you share, or puts everything back when you're done.")
                     .foregroundStyle(.secondary)
+            }
+            Section {
+                HStack {
+                    Spacer()
+                    Button("Quit Ghost") { NSApp.terminate(nil) }
+                }
             }
         }
         .formStyle(.grouped)

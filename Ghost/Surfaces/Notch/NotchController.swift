@@ -17,13 +17,23 @@ final class NotchController {
     /// Height the expanded content asks for; the panel follows it.
     @ObservationIgnored private var expandedHeight: CGFloat = NotchGeometry.expandedSize.height
 
+    /// Whether the settings want the notch shown. A screen change rebuilds it while this is on.
+    @ObservationIgnored private var wanted = false
+
     func attach(_ state: AppState) {
         self.state = state
+        guard screenObserver == nil else { return }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.relayout() }
+        }
     }
 
     var isShown: Bool { panel != nil }
 
     func show() {
+        wanted = true
         guard panel == nil, let state, let screen = Self.targetScreen() else { return }
         let geometry = NotchGeometry.make(for: screen)
         self.geometry = geometry
@@ -35,20 +45,18 @@ final class NotchController {
         panel.sharingType = CapturePolicy.sharingType
         panel.orderFrontRegardless()
         self.panel = panel
-        screenObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.relayout() }
-        }
     }
 
     func hide() {
+        wanted = false
+        removePanel()
+    }
+
+    private func removePanel() {
         collapseTask?.cancel()
         panel?.orderOut(nil)
         panel = nil
         isExpanded = false
-        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
-        screenObserver = nil
     }
 
     /// Hover in opens at once; hover out waits a moment so crossing the edge doesn't flicker.
@@ -80,15 +88,17 @@ final class NotchController {
         panel.setFrame(geometry.expandedFrame(height: height), display: true)
     }
 
+    /// Screens changed: rebuild on the right screen. If no screen is there for a moment, the
+    /// next change brings the notch back because `wanted` stays on.
     private func relayout() {
-        guard panel != nil else { return }
-        hide()
+        guard wanted else { return }
+        removePanel()
         show()
     }
 
-    /// The built-in screen (the one with the notch), else the main screen.
+    /// The built-in screen (the one with the notch), else the menu bar screen.
     private static func targetScreen() -> NSScreen? {
-        NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main
+        NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.screens.first
     }
 }
 
@@ -104,6 +114,9 @@ final class NotchPanel: NSPanel {
         // isFloatingPanel resets the level to .floating, so it goes first. Below the status bar
         // level macOS pushes the window out from under the menu bar.
         isFloatingPanel = true
+        // Clicks work without making the panel key, so keystrokes (and ⌘Q) keep going to the
+        // app being shared.
+        becomesKeyOnlyIfNeeded = true
         level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         hidesOnDeactivate = false
@@ -112,6 +125,6 @@ final class NotchPanel: NSPanel {
         title = "Ghost"
     }
 
-    override var canBecomeKey: Bool { true }
+    override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
