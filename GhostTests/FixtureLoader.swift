@@ -7,6 +7,7 @@ struct FixtureFrame: Decodable {
     var t: Double
     var screenRecording: Bool?
     var windows: [WindowInfo]
+    var processes: [RunningProcess]
 }
 
 enum Fixtures {
