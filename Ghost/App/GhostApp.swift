@@ -6,9 +6,26 @@ enum WindowID {
     static let onboarding = "onboarding"
 }
 
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let state = AppState()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard !AppState.isRunningTests else { return }
+        state.launch()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        guard !AppState.isRunningTests else { return }
+        state.monitor.restoreForQuit()
+    }
+}
+
 @main
 struct GhostApp: App {
-    @State private var state = AppState()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+    private var state: AppState { delegate.state }
 
     var body: some Scene {
         MenuBarExtra {

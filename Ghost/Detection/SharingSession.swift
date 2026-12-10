@@ -83,6 +83,15 @@ struct SharingSession: Equatable, Sendable {
         return end()
     }
 
+    /// Ghost was switched off: end without remembering anything.
+    mutating func reset() -> Transition? {
+        guard isSharing else {
+            firstSeen = nil
+            return nil
+        }
+        return end()
+    }
+
     private mutating func start(sources: Set<String>, at now: Date) -> Transition {
         isSharing = true
         self.sources = sources

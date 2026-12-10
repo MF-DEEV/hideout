@@ -1,0 +1,122 @@
+import Foundation
+import Observation
+import os
+
+/// Polls the system once a second, keeps the sharing session and tells Quiet what to do.
+/// M0 measured about 4 ms per poll and 0.2% CPU, so there's no need for anything event driven.
+@Observable
+@MainActor
+final class SharingMonitor {
+    struct Settings: Equatable {
+        var enabled = true
+        var kinds: Set<ShareKind> = Set(ShareKind.allCases)
+        var quiet = true
+    }
+
+    private(set) var session = SharingSession()
+    private(set) var lastObservation = ShareObservation()
+
+    var isSharing: Bool { session.isSharing }
+
+    @ObservationIgnored private let matcher: SignatureMatcher
+    @ObservationIgnored private let quiet: QuietController
+    @ObservationIgnored private let settings: @MainActor () -> Settings
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var polling = false
+    @ObservationIgnored private var recoveryDeadline: Date?
+    @ObservationIgnored private let logger = Logger(subsystem: "io.github.mf-deev.ghost", category: "Detection")
+
+    init(matcher: SignatureMatcher, quiet: QuietController, settings: @escaping @MainActor () -> Settings) {
+        self.matcher = matcher
+        self.quiet = quiet
+        self.settings = settings
+    }
+
+    /// Starts polling. If the journal says Ghost left Focus on (a crash or force quit), Ghost
+    /// waits a few seconds: a share that's still going keeps it, otherwise it's turned off.
+    func start(journalHasFocus: Bool) {
+        if journalHasFocus { recoveryDeadline = Date().addingTimeInterval(3) }
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.poll() }
+        }
+        timer?.tolerance = 0.1
+        poll()
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func poll() {
+        guard !polling else { return }
+        polling = true
+        Task {
+            await tick()
+            polling = false
+        }
+    }
+
+    func tick() async {
+        let current = settings()
+        guard current.enabled else {
+            if let transition = session.reset() { await handle(transition) }
+            return
+        }
+        let snapshot = await takeSnapshot()
+        let observation = matcher.observe(snapshot, kinds: current.kinds)
+        lastObservation = observation
+        if let transition = session.update(observation, at: snapshot.time) {
+            await handle(transition)
+        }
+        if let deadline = recoveryDeadline, snapshot.time >= deadline {
+            recoveryDeadline = nil
+            if !session.isSharing {
+                logger.info("Undoing changes left by the last run")
+                await quiet.sharingEnded()
+            }
+        }
+    }
+
+    /// "Go Ghost": manual mode on or off.
+    func setManual(_ on: Bool) async {
+        if let transition = session.setManual(on, at: Date()) { await handle(transition) }
+    }
+
+    /// The user ends the share by hand (menu or shortcut).
+    func endByUser() async {
+        if let transition = session.endByUser() { await handle(transition) }
+    }
+
+    /// Called while quitting: undo everything before the process exits.
+    func restoreForQuit() {
+        stop()
+        quiet.restoreNow()
+    }
+
+    private func handle(_ transition: SharingSession.Transition) async {
+        switch transition {
+        case .started:
+            logger.info("Sharing started")
+            if settings().quiet {
+                await quiet.sharingStarted(focusAlreadyOn: lastObservation.focusOn)
+            }
+        case .ended:
+            logger.info("Sharing ended")
+            await quiet.sharingEnded()
+        }
+    }
+
+    private func takeSnapshot() async -> SystemSnapshot {
+        let argumentNames = matcher.processNamesNeedingArguments
+        let apps = AXWindowTitles.runningApps(named: matcher.accessibilityOwners)
+        return await Task.detached(priority: .utility) {
+            SystemSnapshot(
+                time: Date(),
+                windows: WindowList.snapshot(),
+                processes: ProcessList.snapshot(argumentsFor: argumentNames),
+                axTitles: AXWindowTitles.snapshot(apps: apps))
+        }.value
+    }
+}

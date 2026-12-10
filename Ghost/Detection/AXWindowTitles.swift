@@ -12,12 +12,20 @@ enum AXWindowTitles {
     /// Titles of the windows of the running apps named in `owners`. Needs Accessibility;
     /// without it the list is empty. Accessibility only sees the current Space.
     @MainActor
-    static func snapshot(owners: Set<String>) -> [AXWindowTitle] {
-        guard !owners.isEmpty, AXIsProcessTrusted() else { return [] }
+    static func runningApps(named owners: Set<String>) -> [(name: String, pid: Int32)] {
+        guard !owners.isEmpty else { return [] }
+        return NSWorkspace.shared.runningApplications.compactMap { app in
+            guard let name = app.localizedName, owners.contains(name), !app.isTerminated else { return nil }
+            return (name, app.processIdentifier)
+        }
+    }
+
+    /// Reads window titles over Accessibility. Safe off the main thread.
+    static func snapshot(apps: [(name: String, pid: Int32)]) -> [AXWindowTitle] {
+        guard !apps.isEmpty, AXIsProcessTrusted() else { return [] }
         var result: [AXWindowTitle] = []
-        for app in NSWorkspace.shared.runningApplications {
-            guard let name = app.localizedName, owners.contains(name), !app.isTerminated else { continue }
-            let element = AXUIElementCreateApplication(app.processIdentifier)
+        for (name, pid) in apps {
+            let element = AXUIElementCreateApplication(pid)
             AXUIElementSetMessagingTimeout(element, 0.2)
             var windows: CFTypeRef?
             guard AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &windows) == .success,
@@ -28,7 +36,7 @@ enum AXWindowTitles {
                 if AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &title) == .success,
                     let text = title as? String, !text.isEmpty
                 {
-                    result.append(AXWindowTitle(ownerName: name, pid: app.processIdentifier, title: text))
+                    result.append(AXWindowTitle(ownerName: name, pid: pid, title: text))
                 }
             }
         }
