@@ -11,7 +11,7 @@ You need a Debug build of Hideout (the script builds it), Google Chrome, Node, f
 ```
 scripts/demos/record.sh --list       # every scene, and what it shows
 scripts/demos/record.sh              # all of them
-scripts/demos/record.sh hero watch   # some of them
+scripts/demos/record.sh pov watch    # some of them
 ```
 
 The script takes over the Mac for a few minutes. It hides every app, turns on Dock auto-hide, hides the desktop icons and widgets, quits Openbar (it draws over the notch), lays a neutral stage over the desktop and turns Do Not Disturb on and off. It puts all of that back on exit, also after Ctrl-C. Don't touch the mouse or keyboard while it runs.
@@ -22,11 +22,22 @@ What the scenes show is made up: a meeting page (`scripts/demos/meeting.html`) i
 
 Takes and frames go to `scripts/demos/out`, which git ignores.
 
+## The film at the top
+
+The README opens with a film cut in [Remotion](https://www.remotion.dev) from two takes of one script (`record.sh pov`). The first take records the screen with Hideout's windows capturable, so it shows what the presenter sees. The second leaves Hideout as it ships and saves what Chrome shares, the frames the meeting sends to everyone else (`meeting.html?record`). The viewer's call window around it is drawn in Remotion; what plays inside it is that saved share.
+
+```
+scripts/demos/record.sh pov
+scripts/demos/film/render.sh   # writes pov.gif, pov.mp4 and pov.jpg here
+```
+
+The cut in `scripts/demos/film/src/Film.tsx` uses the times of the takes it was made from, and the share started 11.0 s into the first take. After a new recording, check them in Remotion Studio (`cd scripts/demos/film && npx remotion studio`). Remotion is free for individuals and teams of up to three.
+
 ## Scenes
 
 | README section                                                          | Scene      | Files                      | What it shows                                                             | Code                                                                                  |
 | ----------------------------------------------------------------------- | ---------- | -------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Intro                                                                   | `hero`     | `hero.gif`, `.mp4`, `.jpg` | a meeting presents, Do Not Disturb, Hide Private Apps, the notch, restore | `Hideout/Detection/`, `Hideout/Quiet/`, `Hideout/Curtain/`, `Hideout/Surfaces/Notch/` |
+| Intro                                                                   | `pov`      | `pov.gif`, `.mp4`, `.jpg`  | your screen, then what the call gets, side by side, restore               | `Hideout/Curtain/`, `Hideout/Quiet/`, `Hideout/Surfaces/Notch/`, `Hideout/Support/PrivateWindow.swift` |
 | [It notices the share](../../README.md#it-notices-the-share)            | `detect`   | `detect.*`                 | the menu before and during a share                                        | `Hideout/Detection/SharingMonitor.swift`, `Hideout/Surfaces/MenuBar/`                 |
 | [Hide private apps](../../README.md#hide-private-apps)                  | `hide`     | `hide.*`                   | Hide Private Apps from the menu: an app, a window, the desktop            | `Hideout/Curtain/`                                                                    |
 | [Warnings while you share](../../README.md#warnings-while-you-share)    | `watch`    | `watch.*`                  | a `.env` comes to the front, the red icon, the menu's warning             | `Hideout/Watch/`                                                                      |

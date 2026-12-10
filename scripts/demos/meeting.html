@@ -35,13 +35,30 @@
   <button>Leave</button>
 </footer>
 <script>
+  // With ?record, the page keeps what it shares (the frames a meeting would send) and
+  // scripts/demos/cdp.mjs saves it once the share stops.
+  const record = new URLSearchParams(location.search).has('record');
   let stream = null;
+  let recorder = null;
+  let finished;
+  window.recordingDone = new Promise((resolve) => { finished = resolve; });
   document.getElementById('present').onclick = async () => {
-    stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 30, width: { ideal: 3840 }, height: { ideal: 2400 } },
+    });
     document.body.classList.add('sharing');
     stream.getVideoTracks()[0].onended = stop;
+    if (record) {
+      const type = ['video/mp4;codecs=avc1.640033', 'video/webm;codecs=vp9'].find((t) => MediaRecorder.isTypeSupported(t));
+      recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 24_000_000 });
+      const chunks = [];
+      recorder.ondataavailable = (e) => chunks.push(e.data);
+      recorder.onstop = () => finished(new Blob(chunks, { type }));
+      recorder.start(1000);
+    }
   };
   function stop() {
+    if (recorder?.state === 'recording') recorder.stop();
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
     document.body.classList.remove('sharing');

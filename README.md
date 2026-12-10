@@ -4,7 +4,7 @@
 
 Hideout is a macOS menu bar app for people who share their screen. When you start presenting, it turns on Do Not Disturb. One shortcut hides the apps you'd rather nobody saw, and Hideout warns you if something private comes to the front while you share. When you stop, everything comes back.
 
-<p align="center"><img src="docs/media/hero.gif" width="960" alt="A meeting starts presenting. Hideout turns on Do Not Disturb, hides a bank statement and a private note, covers the desktop icons, and puts it all back when the share ends."></p>
+<p align="center"><a href="docs/media/pov.mp4"><img src="docs/media/pov.gif" width="960" alt="Two views of one call. On your screen: a bank statement and a private note are open, Start Hideout turns on Do Not Disturb, Hide Private Apps hides them and covers the desktop icons, you present, and Hideout's controls open in the notch. Then what Alex, in the call, sees: only the meeting window, and nothing at the notch. Side by side, the same second on both screens. When you're done, everything comes back."></a></p>
 
 Requires macOS 26 or newer. Free and open source under the MIT license.
 
