@@ -81,9 +81,9 @@ What this means for Ghost:
 - Chrome (the capture path Meet uses): yes. With the red `.none` window and the green normal window from `spike/sharingtype-test.swift` on screen, a frame grabbed from Chrome's own `getDisplayMedia()` stream shows the green window and no red one (`docs/m0/exp2-chrome-capture-red-hidden.png`). This used Chrome's legacy picker (`--disable-features=UseSCContentSharingPicker`); the capture itself goes through ScreenCaptureKit either way.
 - `screencapture` (full screen): the red window is missing too, which matches RESEARCH.md.
 - Zoom 7.2.5: yes. Sharing the whole screen with the red and green test windows up, Dawid joined from his phone and saw the green window only (`docs/m0/exp2-zoom-viewer-red-hidden.png`, cropped from the phone screenshot; the red window would sit to the left of the green one).
-- Teams: not tested yet.
+- Teams: skipped on 2026-12-10 (Dawid: no time, probably behaves the same). To check before release, in M6.
 
-Until Teams says yes too, the rule "no names or titles while sharing" stays.
+Chrome and Zoom say yes, Teams is unchecked. Whether Ghost may show details while sharing before the Teams check is Dawid's call; until then the rule "no names or titles while sharing" stays.
 
 ## 3. Focus through Shortcuts
 
@@ -143,8 +143,8 @@ Both targets (under 2 s, under 1% CPU) are met with plain 1 s polling. Event-dri
 
 ## Still open (needs Dawid)
 
-1. Signatures for Meet (Chrome, signed in with a private Google account), Teams and Discord. Meetings only with yourself, nobody gets invited.
-2. Experiment 2 for Teams, with Dawid as the viewer (guest from Safari, Zoom web client or phone).
+1. Signatures for Meet (Chrome, signed in with a private Google account) and Discord. Teams skipped for now (moved to M6). Meetings only with yourself, nobody gets invited.
+2. Experiment 2 for Teams: moved to M6.
 3. Safari share signature (its prompt and the system picker didn't accept synthetic clicks).
 4. Reduce Transparency screenshots for experiment 6.
 5. Window on another Space (experiment 4), Spaces switching with the cover (experiment 5), iPhone and "Share across devices" (experiment 3).
