@@ -9,7 +9,7 @@
 #
 # Usage: scripts/demos/record.sh [scene ...]     (no scene = all; --list shows them)
 set -uo pipefail
-zmodload zsh/mathfunc
+zmodload zsh/mathfunc zsh/datetime
 cd "${0:A:h:h:h}"
 root="$PWD"
 demos="$root/scripts/demos"
@@ -20,11 +20,12 @@ domain=io.github.mf-deev.ghost
 port=9334
 profile="${TMPDIR:-/tmp}/hideout-demo-chrome"
 app="$root/build/DerivedData/Build/Products/Debug/Hideout.app"
-scenes=(hero detect hide watch notch setup settings)
+scenes=(pov detect hide watch notch setup settings)
 
 if [[ "${1:-}" == "--list" ]]; then
     print -l \
-        "hero      a meeting starts presenting, Hideout mutes and hides, then puts it all back" \
+        "pov       the top of the README: the presenter's screen, then what the meeting gets (two takes" \
+        "          for scripts/demos/film, which cuts them together)" \
         "detect    the menu while a share is running" \
         "hide      Hide Private Apps: an app hidden, a window minimized, the desktop covered" \
         "watch     a .env file comes to the front while sharing" \
@@ -39,7 +40,18 @@ mkdir -p "$out/takes" "$media"
 
 # ---------- helpers ----------
 click() { "$root/spike/bin/click" "$@"; }
-move() { "$root/spike/bin/click" "$1" "$2" --move-only; }
+move() { "$root/spike/bin/click" "$1" "$2" --move-only; cur_x=$1 cur_y=$2; }
+cur_x=300 cur_y=900
+# Moves the pointer the way a hand does, eased over about half a second.
+glide() { # x y
+    local x=$1 y=$2 fx=$cur_x fy=$cur_y n=20 i t
+    for i in {1..$n}; do
+        t=$(( i / (n * 1.0) )); t=$(( t * t * (3 - 2 * t) ))
+        "$root/spike/bin/click" $(( int(fx + (x - fx) * t) )) $(( int(fy + (y - fy) * t) )) --move-only
+        sleep 0.02
+    done
+    cur_x=$x cur_y=$y
+}
 hotkey() { osascript -e "tell application \"System Events\" to key code $1 using {control down, option down, command down}"; }
 startHideout() { hotkey 5; }
 hidePrivate() { hotkey 35; }
@@ -158,7 +170,7 @@ stage() { # [--icons]
     sleep 1
 }
 
-launchHideout() { # notch on/off
+launchHideout() { # notch on/off, [capturable YES/NO]
     pkill -x Hideout; sleep 0.5
     defaults write $domain showInNotch -bool "$1"
     defaults write $domain showInMenuBar -bool true
@@ -166,16 +178,16 @@ launchHideout() { # notch on/off
     defaults write $domain isEnabled -bool true
     # The recording itself is a screen recording; only the demo meeting should count.
     defaults write $domain detectRecordings -bool false
-    open -n "$app" --args -HideoutAllowCapture YES -HideoutDemoWallpaper "$scratch/stage.png"
+    open -n "$app" --args -HideoutAllowCapture "${2:-YES}" -HideoutDemoWallpaper "$scratch/stage.png"
     sleep 3
 }
 
-launchMeeting() {
+launchMeeting() { # [query]
     pkill -f -- "--user-data-dir=$profile" 2>/dev/null; sleep 0.5
     curl -s -o /dev/null http://127.0.0.1:8766/meeting.html || { (cd "$demos" && python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &!); sleep 1; }
     mkdir -p "$profile"
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --user-data-dir="$profile" \
-        --remote-debugging-port=$port --no-first-run --no-default-browser-check --app=http://127.0.0.1:8766/meeting.html \
+        --remote-debugging-port=$port --no-first-run --no-default-browser-check --app="http://127.0.0.1:8766/meeting.html${1:-}" \
         --window-position=70,120 --window-size=760,520 --disable-features=UseSCContentSharingPicker \
         "--auto-select-desktop-capture-source=Entire screen" >/dev/null 2>&1 &!
     for _ in {1..40}; do curl -s http://127.0.0.1:$port/json | grep -q meeting.html && break; sleep 0.25; done
@@ -226,19 +238,55 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 # ---------- scenes ----------
-scene_hero() {
-    stage --icons; launchHideout true; launchMeeting; openDocs
-    move 300 900
-    record hero 22 || return 1
-    sleep 1.5; present
-    sleep 4; hidePrivate
-    sleep 3.5; move 862 14
-    sleep 4; move 300 900
-    sleep 2; startHideout
-    sleep 2.5; stopPresenting
-    waitRecord
-    encode hero 0 0 1512 982 960 13.5
+# The README's top: the same script twice. "you" records the screen with Hideout's windows
+# capturable, which is what the presenter sees. "them" leaves Hideout as it ships and keeps
+# what Chrome shares, the frames the meeting sends to everyone else. scripts/demos/film
+# cuts the two together; events.txt has when each step happened.
+# Clicks a meeting button with the pointer. Chrome's "sharing your screen" bar can hold the
+# key window, and then the first click only brings the meeting forward, so it clicks again.
+pressMeeting() { # present|stop
+    local want=true px py; [[ $1 == stop ]] && want=false
+    read px py <<< "$(node "$demos/cdp.mjs" $port where $1)"
+    glide $px $py; sleep 0.4
+    for _ in 1 2 3; do
+        click $px $py; sleep 0.6
+        [[ "$(node "$demos/cdp.mjs" $port sharing)" == $want ]] && return 0
+    done
+    print "  the $1 button didn't respond" >&2
+    return 1
+}
+
+povTake() { # name YES|NO
+    local name=$1 capturable=$2 t0
+    local events="$out/takes/$name.events"
+    mark() { print "$1 $(( EPOCHREALTIME - t0 ))" >> "$events"; }
+    stage --icons; launchHideout true "$capturable"; launchMeeting "?record"; openDocs
+    move 300 900; rm -f "$events"
+    if [[ $capturable == YES ]]; then
+        record "$name" 33 || return 1
+    else
+        guardStage || return 1
+    fi
+    t0=$EPOCHREALTIME; mark begin
+    sleep 1.5; startHideout; mark start
+    sleep 3; hidePrivate; mark hide
+    sleep 3; pressMeeting present; mark present
+    sleep 4.5; glide 862 14; mark notch
+    sleep 4; glide 640 520
+    sleep 1; pressMeeting stop; mark stop
+    sleep 2; startHideout; mark end
+    sleep 6
+    if [[ $capturable == YES ]]; then
+        waitRecord
+    else
+        stopPresenting; node "$demos/cdp.mjs" $port save "$out/takes/$name.mp4"
+    fi
+    mark done
     quitDocs
+}
+
+scene_pov() {
+    povTake pov-you YES && povTake pov-them NO
 }
 
 scene_detect() {
