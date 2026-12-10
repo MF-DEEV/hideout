@@ -19,3 +19,4 @@ spike/bin/
 spike/focus/*.shortcut
 !spike/focus/*.unsigned.shortcut
 spike/notch-demo/.build/
+__pycache__/
