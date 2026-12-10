@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ghost share test</title>
+<title>Share test</title>
 <style>
   :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
   body { margin: 2rem; max-width: 40rem; }
@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<h1>Ghost share test</h1>
+<h1>Share test</h1>
 <p>Starts a real screen share in this browser with no call. Serve over localhost
 (<code>python3 -m http.server 8765 -d spike</code>) and open
 <code>http://localhost:8765/share-test.html</code>.</p>
@@ -34,7 +34,7 @@
     stopBtn.disabled = true;
     document.getElementById('preview').srcObject = null;
     log('sharing stopped');
-    document.title = 'Ghost share test: idle';
+    document.title = 'Share test: idle';
   }
   async function share(options) {
     log('picker requested');
@@ -51,12 +51,12 @@
     startBtn.disabled = true;
     document.getElementById('tab').disabled = true;
     stopBtn.disabled = false;
-    document.title = 'Ghost share test: sharing';
+    document.title = 'Share test: sharing';
   }
   startBtn.onclick = () => share({ video: true, audio: false });
   document.getElementById('tab').onclick = () => share({ video: true, audio: false, preferCurrentTab: true });
   stopBtn.onclick = () => { stream && stream.getTracks().forEach(t => t.stop()); stopped(); };
-  document.title = 'Ghost share test: idle';
+  document.title = 'Share test: idle';
 </script>
 </body>
 </html>

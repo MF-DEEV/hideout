@@ -1,5 +1,7 @@
 #!/bin/zsh
 # Creates the stable self-signed identity "Ghost Local Signing" in its own keychain.
+# The name dates from when the app was called Ghost. Keep it: renaming the identity changes
+# the designated requirement and drops every user's grants.
 # Every build signed with it keeps the same designated requirement, so macOS keeps
 # the Accessibility and Screen Recording grants across rebuilds.
 # Safe to run again: it does nothing when a working identity exists.

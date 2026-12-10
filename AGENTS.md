@@ -1,17 +1,18 @@
 # AGENTS.md
 
-Ghost (working name) is a native macOS menu bar app that gets a Mac ready for screen sharing. It turns on Focus when sharing starts, offers to hide apps the user marked as private, and warns when something confidential comes on screen. When sharing ends, it puts everything back.
+Hideout (called Ghost until 2026-12-10) is a native macOS menu bar app that gets a Mac ready for screen sharing. It turns on Focus when sharing starts, offers to hide apps the user marked as private, and warns when something confidential comes on screen. When sharing ends, it puts everything back.
 
 ## Status
 
 - 2026-12-10: planning finished.
 - 2026-12-10: M0 spike done, results in [docs/M0-RESULTS.md](docs/M0-RESULTS.md), draft PR #2 (`spike/m0`). Teams and a few small checks moved to M6.
 - 2026-12-10: M1 skeleton done on `feat/m1-skeleton`: menu bar app, Settings with empty panes, onboarding with live permission status, stable signing, `scripts/build.sh`, `scripts/check.sh`. Grants survived a rebuild (build 1 to build 2, same designated requirement).
-- 2026-12-10: M2 detection and Quiet on `feat/m2-detection-quiet`: signatures in `Ghost/Resources/signatures.json`, a 1 s poll, a sharing session with hold and manual mode, Do Not Disturb through the shortcuts, a restore journal, the Go Ghost hotkey (⌃⌥⌘G). Checked end to end with a real Chrome share, a `kill -9` mid-share and a Focus that was already on.
+- 2026-12-10: M2 detection and Quiet on `feat/m2-detection-quiet`: signatures in `Hideout/Resources/signatures.json`, a 1 s poll, a sharing session with hold and manual mode, Do Not Disturb through the shortcuts, a restore journal, the Start Hideout hotkey (⌃⌥⌘G). Checked end to end with a real Chrome share, a `kill -9` mid-share and a Focus that was already on.
 - 2026-12-10: M3 Curtain on `feat/m3-curtain`: rules in `curtain.json`, Hide Private Apps (⌃⌥⌘P or the menu) hides whole apps and minimizes windows by title, a desktop cover, restore on share end, quit and after a crash. The sharing app is never hidden. Checked end to end with Calculator and TextEdit test rules.
-- 2026-12-10: M4 Watch on `feat/m4-watch`: while sharing, a private app or a sensitive title (`.env`, `id_rsa`, Bank...) in front plays a sound and turns the menu bar icon red; optionally Ghost hides the app again once. Settings in `watch.json`. Checked end to end with TextEdit and Calculator.
-- 2026-12-10: M5 notch on `feat/m5-notch`: Settings → General → Show Ghost: menu bar, around the notch (a glass pill on screens without one), or nowhere. Switches live. Settings and Setup are AppKit windows (`AppWindows`) so any surface can open them; reopening Ghost from Finder opens Settings.
-- 2026-12-10: M6 release on `feat/m6-release`: app icon (`Ghost/Resources/Ghost.icon`, an own ghost glyph, no SF Symbol), `scripts/dmg.sh`, README with a GIF, release v0.1.0 on GitHub (private repo). The things only Dawid can do are listed under "Waiting for Dawid" below.
+- 2026-12-10: M4 Watch on `feat/m4-watch`: while sharing, a private app or a sensitive title (`.env`, `id_rsa`, Bank...) in front plays a sound and turns the menu bar icon red; optionally Hideout hides the app again once. Settings in `watch.json`. Checked end to end with TextEdit and Calculator.
+- 2026-12-10: M5 notch on `feat/m5-notch`: Settings → General → Show Hideout: menu bar, around the notch (a glass pill on screens without one), or nowhere. Switches live. Settings and Setup are AppKit windows (`AppWindows`) so any surface can open them; reopening Hideout from Finder opens Settings.
+- 2026-12-10: M6 release on `feat/m6-release`: app icon (`Hideout/Resources/Hideout.icon`, an own ghost glyph, no SF Symbol), `scripts/dmg.sh`, README with a GIF, release v0.1.0 on GitHub (private repo). The things only Dawid can do are listed under "Waiting for Dawid" below.
+- 2026-12-10: renamed Ghost → Hideout (Dawid's pick). The bundle ID `io.github.mf-deev.ghost`, the signing identity "Ghost Local Signing" and its `ghost-signing` keychain keep the old name on purpose: changing them drops the users' grants. The Focus shortcuts are now "Hideout Focus On/Off".
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 
 Read these before starting:
@@ -45,7 +46,7 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 ## Definition of done
 
 - `scripts/check.sh` passes (`swift-format lint --strict`, build, tests).
-- The change has been run end to end in the real app: build, install, trigger the real flow (start a real share, watch Ghost react) and confirm the result. Type checks and unit tests alone don't count.
+- The change has been run end to end in the real app: build, install, trigger the real flow (start a real share, watch Hideout react) and confirm the result. Type checks and unit tests alone don't count.
 - For UI changes: screenshots of every surface you touched in light and dark mode, plus one with Reduce Transparency on.
 - Prove a suspected bug with a repro before fixing it, and re-run the repro after the fix.
 
@@ -53,25 +54,25 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 
 - Apple Silicon MacBook with a notch (Mac16,8), no external display, macOS 26.6.2 (Tahoe), Xcode 27.2, Swift 6.4.2, `swift-format` 6.4.4 in the toolchain.
 - Installed call apps: Google Chrome, Zoom 7.2.5 (signed in with Dawid's private account, has Screen Recording), Microsoft Teams, Discord. Not installed: Slack, Arc, OBS, Webex, Loom, CleanShot. `brew install --cask` for pkg-based casks needs `sudo`, which an agent can't type: fetch with `brew fetch --cask` and open the pkg so Dawid can install it.
-- Terminal has Screen Recording and Accessibility. The Focus shortcuts "Ghost Focus On" and "Ghost Focus Off" are installed (made by `spike/focus/make-shortcuts.py`).
+- Terminal has Screen Recording and Accessibility. The Focus shortcuts "Hideout Focus On" and "Hideout Focus Off" are installed (made by `spike/focus/make-shortcuts.py`).
 - Call tests: meetings only with Dawid himself, never invite or call anyone. Ask Dawid before installing anything. XcodeGen 2.49 is installed.
-- Repo: `~/Desktop/Projekty/ghost`, GitHub `MF-DEEV/ghost` (private for now; it will go public as open source under MIT).
+- Repo: `~/Desktop/Projekty/hideout`, GitHub `MF-DEEV/hideout` (private for now; it will go public as open source under MIT).
 - `gh` is logged in as `MF-DEEV`.
 
 ## Decided, in short
 
 Reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-- Swift 6 + SwiftUI, with AppKit where SwiftUI can't reach. The Xcode project is generated from `project.yml` by XcodeGen (`brew install xcodegen`); `Ghost.xcodeproj` is not committed.
+- Swift 6 + SwiftUI, with AppKit where SwiftUI can't reach. The Xcode project is generated from `project.yml` by XcodeGen (`brew install xcodegen`); `Hideout.xcodeproj` is not committed.
 - macOS 26 is the minimum. Test on 26, and on 27 before release.
 - UI in English only, strings in a String Catalog.
 - Native look only: Liquid Glass APIs, SF Symbols, system font and colors. No custom palette, no custom blur.
-- Surfaces: menu bar (default), notch, floating pill (later), or none. Notch and pill use Ghost's own `NSPanel` with `glassEffect`, not DynamicNotchKit. Menu bar, notch and pill can be combined; "none" excludes the rest and leaves only hotkeys and sounds.
+- Surfaces: menu bar (default), notch, floating pill (later), or none. Notch and pill use Hideout's own `NSPanel` with `glassEffect`, not DynamicNotchKit. Menu bar, notch and pill can be combined; "none" excludes the rest and leaves only hotkeys and sounds.
 - Everything free: no Apple Developer account, no notarization. A stable self-signed signing identity, a DMG in GitHub Releases, Sparkle once the repo is public, no official Homebrew cask.
-- Ghost turns on Focus by itself when sharing starts. Hiding windows takes one click or a hotkey. Calls and screen recordings have separate toggles. OCR waits for v2, and there is one rule set (no profiles) to start.
+- Hideout turns on Focus by itself when sharing starts. Hiding windows takes one click or a hotkey. Calls and screen recordings have separate toggles. OCR waits for v2, and there is one rule set (no profiles) to start.
 - Detection state is a set of active sources plus a "hold" state, so overlapping sources work and a hidden sharing bar doesn't end the session.
-- A restore journal on disk (IDs only) lets Ghost undo its changes after a crash or force quit.
-- Ghost never hides the app or window doing the sharing.
+- A restore journal on disk (IDs only) lets Hideout undo its changes after a crash or force quit.
+- Hideout never hides the app or window doing the sharing.
 - Zero telemetry. Window titles and OCR text never reach disk or logs.
 
 ## Platform facts that shape the design
@@ -79,12 +80,12 @@ Reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 Read these before designing anything. Sources and test details are in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 1. No public macOS API reports that another app is capturing the screen. Detection has to combine the window list, running processes and a manual mode.
-2. `NSWindow.sharingType = .none` hid a window from ScreenCaptureKit (`SCStream`, `SCScreenshotManager`), from `screencapture`, from Chrome's captured stream (Meet's path) and from a Zoom viewer on this Mac (macOS 26.6.2, tested 2026-12-10). Forum posts claim it stopped working on 15.4+. Teams is untested (M6). Until then, Ghost windows use `.none` but show no app names, titles or matched text while sharing.
+2. `NSWindow.sharingType = .none` hid a window from ScreenCaptureKit (`SCStream`, `SCScreenshotManager`), from `screencapture`, from Chrome's captured stream (Meet's path) and from a Zoom viewer on this Mac (macOS 26.6.2, tested 2026-12-10). Forum posts claim it stopped working on 15.4+. Teams is untested (M6). Until then, Hideout windows use `.none` but show no app names, titles or matched text while sharing.
 3. Without the Screen Recording permission, `CGWindowListCopyWindowInfo` returns empty `kCGWindowName` for other apps' windows and reports `kCGWindowSharingState` as 0 for almost every window. Owner names, PIDs, layers and bounds are still there.
 4. Focus (Do Not Disturb) has no public API. Toggle it with a Shortcuts shortcut that uses the "Set Focus" action (it exists on 26.6.2), run through `shortcuts run "<name>"`. To distribute a shortcut file: `shortcuts sign --mode anyone -i <in> -o <out>`.
 5. TCC grants (Accessibility, Screen Recording) are tied to the code signature. An ad-hoc rebuild orphans them, while System Settings may still show them as granted. Sign with a stable self-signed identity. To clear a stale grant: `tccutil reset Accessibility <bundle id>` (same for `ScreenCapture`).
 6. Since 2026-09-01, Homebrew disables casks that fail Gatekeeper. Without notarization, the official cask is out.
-7. On first launch, an unnotarized app is blocked. The user opens it from System Settings → Privacy & Security → Open Anyway, or runs `xattr -dr com.apple.quarantine /Applications/Ghost.app`.
+7. On first launch, an unnotarized app is blocked. The user opens it from System Settings → Privacy & Security → Open Anyway, or runs `xattr -dr com.apple.quarantine /Applications/Hideout.app`.
 8. macOS 26 already has a Liquid Glass look setting (Clear or Tinted), locked while Reduce Transparency is on. macOS 27 adds a translucency slider. Native glass APIs follow both; a hand-made blur would not.
 9. Glass can't sample other glass. Group glass elements in a `GlassEffectContainer`, and use `glassEffectID` for morphing between states.
 10. On macOS 26 the system screen picker, the recording indicator (`AudioVideoModule`), the Focus indicator (`FocusModes`) and every app's status item are windows owned by Control Centre, visible in the window list. M0-RESULTS.md has the names.
@@ -96,22 +97,22 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 ## Building
 
 - `scripts/signing.sh` creates the "Ghost Local Signing" identity in `~/Library/Keychains/ghost-signing.keychain-db` (once per Mac; already done on Dawid's). Never delete or recreate it: a new certificate drops every grant.
-- `scripts/build.sh [--debug] [--install] [--adhoc]` runs XcodeGen, builds into `build/`, adds the Focus shortcut files (generated by `scripts/make-focus-shortcuts.py`, not committed) and signs. `--install` replaces `/Applications/Ghost.app` and opens it.
+- `scripts/build.sh [--debug] [--install] [--adhoc]` runs XcodeGen, builds into `build/`, adds the Focus shortcut files (generated by `scripts/make-focus-shortcuts.py`, not committed) and signs. `--install` replaces `/Applications/Hideout.app` and opens it.
 - `scripts/check.sh` is the local CI.
 - Bundle identifier: `io.github.mf-deev.ghost`. Designated requirement: `identifier "io.github.mf-deev.ghost" and certificate leaf = H"7ac035f3b3aad9d49b1565176ebc6494d376dd37"`.
-- Ghost's windows use `sharingType = .none`, so screenshots of them come out empty. For screenshots, run a Debug build with `-GhostAllowCapture YES`: `open -n build/DerivedData/Build/Products/Debug/Ghost.app --args -GhostAllowCapture YES`.
-- Ghost has no Dock icon, so its windows can open behind other apps; `AppWindows.show` orders them up. Synthetic AppleScript clicks don't activate Ghost, real clicks do (`spike/bin/click`).
+- Hideout's windows use `sharingType = .none`, so screenshots of them come out empty. For screenshots, run a Debug build with `-HideoutAllowCapture YES`: `open -n build/DerivedData/Build/Products/Debug/Hideout.app --args -HideoutAllowCapture YES`.
+- Hideout has no Dock icon, so its windows can open behind other apps; `AppWindows.show` orders them up. Synthetic AppleScript clicks don't activate Hideout, real clicks do (`spike/bin/click`).
 - `scripts/e2e-share.sh launch|start|stop|quit` drives a real Chrome screen share (separate profile, no sign-in, `spike/share-test.html`), which is enough to test detection and Quiet end to end without a call.
-- Ghost logs to the unified log under the subsystem `io.github.mf-deev.ghost`: `/usr/bin/log stream --level info --predicate 'subsystem == "io.github.mf-deev.ghost"'` (zsh has its own `log` builtin, so use the full path).
-- The restore journal lives in `~/Library/Application Support/Ghost/journal.json` and is deleted when there's nothing to undo.
+- Hideout logs to the unified log under the subsystem `io.github.mf-deev.ghost`: `/usr/bin/log stream --level info --predicate 'subsystem == "io.github.mf-deev.ghost"'` (zsh has its own `log` builtin, so use the full path).
+- The restore journal lives in `~/Library/Application Support/Hideout/journal.json` and is deleted when there's nothing to undo.
 - The notch panel is a non-activating `NSPanel` at level `statusBar + 1`. `isFloatingPanel` resets the level, so it must be set first; below the status bar level macOS pushes the window out from under the menu bar. SwiftUI's switch knob doesn't draw in this clear panel, so the notch uses a power button.
-- Screen Recording applies only after Ghost restarts. Onboarding shows "Restart Ghost" when System Settings says yes but window titles are still empty.
+- Screen Recording applies only after Hideout restarts. Onboarding shows "Restart Hideout" when System Settings says yes but window titles are still empty.
 
 ## Code conventions
 
 - Swift 6 language mode with strict concurrency. UI and app state on `@MainActor`; scanners run off the main actor.
 - Formatting with `swift-format` and a `.swift-format` file in the repo root.
-- Tests use Swift Testing (`import Testing`). Detection tests run against recorded window-list fixtures in `GhostTests/Fixtures/windowlists/`.
+- Tests use Swift Testing (`import Testing`). Detection tests run against recorded window-list fixtures in `HideoutTests/Fixtures/windowlists/`.
 - Fixtures and screenshots come from Dawid's real desktop. Before committing, run them through the scrub script (planned in M0: it replaces every window title that isn't a share indicator, and names inside indicator titles, with placeholders, and drops unrelated processes) and look at every screenshot for private content.
 - Logging goes through `os.Logger`, with `privacy: .private` on anything user-specific.
 - Every user-facing string lives in the String Catalog.
@@ -125,7 +126,7 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 
 ## Local reference code (read, never copy)
 
-`~/Desktop/Projekty/vorsaint plugin` is Dawid's fork of Vorssaint, a notch and menu bar utility. It is licensed GPL-3.0-or-later and Ghost will be MIT, so read it for ideas only and write Ghost's code from scratch.
+`~/Desktop/Projekty/vorsaint plugin` is Dawid's fork of Vorssaint, a notch and menu bar utility. It is licensed GPL-3.0-or-later and Hideout will be MIT, so read it for ideas only and write Hideout's code from scratch.
 
 - Stable self-signed signing: `build.sh` (the `developer_id_identity` and `legacy_identity_installed` functions and the block after them) and `Tools/setup-signing.sh`.
 - Notch: `Sources/Vorssaint/UI/Notch/` and `Sources/Vorssaint/Services/Notch/`.
@@ -138,7 +139,7 @@ Remove this section before the repo goes public. It stays in git history, which 
 
 These need Dawid at the Mac, another person in a call, or hardware the agent doesn't have:
 
-1. Teams: share signatures and whether a viewer sees Ghost's `.none` windows. Until then Ghost's windows show no app names while sharing.
+1. Teams: share signatures and whether a viewer sees Hideout's `.none` windows. Until then Hideout's windows show no app names while sharing.
 2. Meet signed in with a private Google account, Discord, Slack huddle, FaceTime and Safari signatures (`scripts/e2e-share.sh` covers Chrome only). Safari's prompt and the system picker refuse synthetic clicks.
 3. Reduce Transparency screenshots of the menu, the notch, Settings and Setup. `defaults write com.apple.universalaccess` is refused for scripts.
 4. Spaces: a private window on another Space, and the desktop cover while switching Spaces.
@@ -147,11 +148,10 @@ These need Dawid at the Mac, another person in a call, or hardware the agent doe
 7. Install on a clean user account (creating one needs an admin password). The DMG install with quarantine was checked on Dawid's account: Gatekeeper rejects it as expected, `xattr -dr` lets it run, and the grants survive.
 8. The notch pill on a Mac without a notch, and external displays.
 9. Open at login (`SMAppService`): the toggle exists but wasn't run end to end.
-10. Backing up the signing key, the final name, and when the repo goes public (see Open questions).
+10. When the repo goes public (see Open questions).
 
 ## Open questions
 
-- Where to back up the private key of the signing certificate. Dawid postponed it to M6 (2026-12-10).
-- Final name: "Ghost" collides with the Ghost blogging CMS, which hurts search and domains. Decide before the repo goes public.
+- Backing up the signing key: Dawid decided on 2026-12-10 to skip it for now. If the key is lost, every user has to grant the permissions again after the next update.
 - Testing on macOS 27: a free UTM virtual machine, or Dawid upgrades. Needed in M6, before the release.
 - When the repo goes public. At that point, translate `docs/PLAN.md` to English and drop the local-paths section above.

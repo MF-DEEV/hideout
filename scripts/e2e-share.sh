@@ -7,7 +7,7 @@ set -euo pipefail
 cd "${0:A:h:h}"
 
 port=9333
-profile="${TMPDIR:-/tmp}/ghost-e2e-chrome"
+profile="${TMPDIR:-/tmp}/hideout-e2e-chrome"
 chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 case "${1:-}" in
