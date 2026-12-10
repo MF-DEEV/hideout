@@ -2,8 +2,20 @@
 
 Working name. Ghost is a macOS menu bar app that gets your Mac ready for screen sharing. When you start sharing, it turns on Focus, offers to hide the apps you marked as private, and warns you if something sensitive comes up on screen. When you stop, it puts everything back.
 
-Status: planning, no code yet. The plan is in [docs/PLAN.md](docs/PLAN.md) (in Polish), and the first step is in [docs/M0-SPIKE.md](docs/M0-SPIKE.md).
+Status: early skeleton. It sits in the menu bar and walks you through the permissions, but it doesn't detect sharing yet. The plan is in [docs/PLAN.md](docs/PLAN.md) (in Polish).
 
-Planned requirements: macOS 26 or newer.
+Requires macOS 26 or newer.
+
+## Build
+
+You need Xcode 26 or newer and XcodeGen (`brew install xcodegen`).
+
+```sh
+scripts/signing.sh
+scripts/build.sh --install
+scripts/check.sh
+```
+
+`signing.sh` creates a self-signed certificate once, so macOS keeps Ghost's permissions when you rebuild. `build.sh --install` builds Ghost, signs it and puts it in `/Applications`. `check.sh` lints, builds and runs the tests.
 
 License: [MIT](LICENSE).
