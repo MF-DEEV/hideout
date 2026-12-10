@@ -1,6 +1,6 @@
 # M0 results
 
-Status on 2026-12-10: experiments 4, 5 and 7 are done. 1, 2, 3 and 6 are partly done; what's left needs Dawid (see "Still open" at the end).
+Status on 2026-12-10: M0 is closed. Experiments 4, 5 and 7 are done; 1, 2, 3 and 6 are done for Chrome, Zoom, QuickTime and `screencapture`. The rest moved to M6 (see "Still open" at the end). PLAN.md, DECISIONS.md and AGENTS.md include these results.
 
 Machine: MacBook Mac16,8 with a notch, macOS 26.6.2, Chrome 158.0.8127.108. Spike code is in `spike/`, scrubbed fixtures in `GhostTests/Fixtures/windowlists/`, screenshots in `docs/m0/`.
 
@@ -20,11 +20,11 @@ Done for Chrome (screen, window, tab, hidden bar, picker), Zoom (screen, window,
 
 On macOS 26 the system screen picker and the recording indicator are windows owned by Control Centre, visible in `CGWindowListCopyWindowInfo` with the Screen Recording permission:
 
-| Window (owner Control Centre) | Layer | When |
-| --- | --- | --- |
-| `SharedContentPickerDisplayControls`, `...Header`, `...Blur`, `...HintsContainer`, `SharedContentPickerDesktopBlur`, `SharedContentPickerDisplayHighlight` | 499, -1, 498 | the system picker (`SCContentSharingPicker`) is open |
-| `WindowHighlightOverlay` | 0 | picker open, one per selectable window |
-| `AudioVideoModule`, about 48x33, at the left end of the status items | 25 | on screen while something captures the screen (seen for `screencapture -v`, Chrome screen and window shares, an open system picker) |
+| Window (owner Control Centre)                                                                                                                              | Layer        | When                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `SharedContentPickerDisplayControls`, `...Header`, `...Blur`, `...HintsContainer`, `SharedContentPickerDesktopBlur`, `SharedContentPickerDisplayHighlight` | 499, -1, 498 | the system picker (`SCContentSharingPicker`) is open                                                                                |
+| `WindowHighlightOverlay`                                                                                                                                   | 0            | picker open, one per selectable window                                                                                              |
+| `AudioVideoModule`, about 48x33, at the left end of the status items                                                                                       | 25           | on screen while something captures the screen (seen for `screencapture -v`, Chrome screen and window shares, an open system picker) |
 
 Chrome 158 sends both "Window" and "Entire screen" through this system picker, and Safari does too, so picker detection works for any app that uses it. Detection fires as soon as the picker opens, before any frame leaves the Mac.
 
@@ -32,14 +32,14 @@ Chrome 158 sends both "Window" and "Entire screen" through this system picker, a
 
 ### Chrome (and other Chromium browsers, same strings expected)
 
-| Phase | Signature |
-| --- | --- |
-| Picker open | window `Choose what to share with <origin>`, owner Google Chrome, layer 0, 608x534, on screen |
-| Sharing the screen | window `<origin> is sharing your screen.`, layer 25, 459x60, on screen |
-| Sharing a window | window `<origin> is sharing a window.`, layer 25, 445x60, on screen |
-| Bar hidden with "Hide" | the same bar window stays in the list with `kCGWindowIsOnscreen` false, `AudioVideoModule` stays on |
-| Stopped | the bar goes off screen at once and stays in the list, off screen, for about 45 s (seen 12:42:54 to 12:43:40); `AudioVideoModule` turns off within 1 s |
-| Sharing a tab | no bar window at all. The window title in Accessibility gets the suffix ` – Tab content shared` and the toolbar has a group `Sharing this tab to <origin>`; the CoreGraphics window title does not change |
+| Phase                  | Signature                                                                                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Picker open            | window `Choose what to share with <origin>`, owner Google Chrome, layer 0, 608x534, on screen                                                                                                             |
+| Sharing the screen     | window `<origin> is sharing your screen.`, layer 25, 459x60, on screen                                                                                                                                    |
+| Sharing a window       | window `<origin> is sharing a window.`, layer 25, 445x60, on screen                                                                                                                                       |
+| Bar hidden with "Hide" | the same bar window stays in the list with `kCGWindowIsOnscreen` false, `AudioVideoModule` stays on                                                                                                       |
+| Stopped                | the bar goes off screen at once and stays in the list, off screen, for about 45 s (seen 12:42:54 to 12:43:40); `AudioVideoModule` turns off within 1 s                                                    |
+| Sharing a tab          | no bar window at all. The window title in Accessibility gets the suffix ` – Tab content shared` and the toolbar has a group `Sharing this tab to <origin>`; the CoreGraphics window title does not change |
 
 What this means for Ghost:
 
@@ -51,14 +51,14 @@ What this means for Ghost:
 
 Recorded in solo meetings (only Dawid's account, camera off, muted). Fixture: `zoom-session.jsonl`, with the timeline of actions in `zoom-session.marks.txt`. The window owner name is `Zoom`, the process is `zoom.us`.
 
-| Phase | Signature |
-| --- | --- |
-| In a meeting, not sharing | window `Zoom Meeting` (layer 0); processes `CptHost` and (second meeting) `aomhost` start when the meeting starts, not when sharing starts |
-| Picker open | window `Select a window or an application that you want to share`, layer 3, about 1029x641, on screen. It exists off screen during the whole meeting. Zoom uses its own picker, not the system one. While it shows thumbnails, `AudioVideoModule` is on |
-| Sharing the screen | `Annotation - Zoom` (layer 96, full screen size, on screen), `zoom annotation entrypoint` (layer 96, 56x56), `zoom share statusbar window` and `zoom share toolbar window` (layer 97), `AudioVideoModule` on |
-| Sharing one window | the same, but `Annotation - Zoom` has the size of the shared window, and a `Window` label window (66x20) appears, the same one Chrome showed for a window share |
-| Floating controls hidden (⌃⌥⌘H) | status bar and toolbar windows stay in the list off screen; `Annotation - Zoom` and `AudioVideoModule` stay on screen |
-| Stopped | `Annotation - Zoom` and the entrypoint disappear within 1 s, `AudioVideoModule` turns off; the status bar and toolbar windows stay in the list off screen until the meeting ends; `CptHost` and `aomhost` keep running until the meeting ends |
+| Phase                           | Signature                                                                                                                                                                                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In a meeting, not sharing       | window `Zoom Meeting` (layer 0); processes `CptHost` and (second meeting) `aomhost` start when the meeting starts, not when sharing starts                                                                                                              |
+| Picker open                     | window `Select a window or an application that you want to share`, layer 3, about 1029x641, on screen. It exists off screen during the whole meeting. Zoom uses its own picker, not the system one. While it shows thumbnails, `AudioVideoModule` is on |
+| Sharing the screen              | `Annotation - Zoom` (layer 96, full screen size, on screen), `zoom annotation entrypoint` (layer 96, 56x56), `zoom share statusbar window` and `zoom share toolbar window` (layer 97), `AudioVideoModule` on                                            |
+| Sharing one window              | the same, but `Annotation - Zoom` has the size of the shared window, and a `Window` label window (66x20) appears, the same one Chrome showed for a window share                                                                                         |
+| Floating controls hidden (⌃⌥⌘H) | status bar and toolbar windows stay in the list off screen; `Annotation - Zoom` and `AudioVideoModule` stay on screen                                                                                                                                   |
+| Stopped                         | `Annotation - Zoom` and the entrypoint disappear within 1 s, `AudioVideoModule` turns off; the status bar and toolbar windows stay in the list off screen until the meeting ends; `CptHost` and `aomhost` keep running until the meeting ends           |
 
 What this means for Ghost:
 
@@ -141,7 +141,7 @@ Both targets (under 2 s, under 1% CPU) are met with plain 1 s polling. Event-dri
 
 - System picker automation: synthetic clicks on "Share Entire Screen" worked several times for Chrome and then stopped working (the picker closed and the page never got a stream). For the automated E2E later, Chrome with `--disable-features=UseSCContentSharingPicker` and `--auto-select-desktop-capture-source=Entire screen` is reliable.
 
-## Still open (needs Dawid)
+## Still open (moved to M6, needs Dawid)
 
 1. Signatures for Meet (Chrome, signed in with a private Google account) and Discord. Teams skipped for now (moved to M6). Meetings only with yourself, nobody gets invited.
 2. Experiment 2 for Teams: moved to M6.

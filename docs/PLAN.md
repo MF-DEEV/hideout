@@ -32,20 +32,28 @@ Dwie zmiany względem tego, co proponowałem wcześniej:
 
 Apple nie daje API, które mówi „ktoś nagrywa ekran”, więc Ghost zgaduje po oknach i procesach.
 
-- Skaner okien: co sekundę `CGWindowListCopyWindowInfo` i szukanie znanych okien: pasek „You're sharing your screen” w Zoomie, pasek „… is sharing your screen” w Chrome, Arc i Safari (Meet, Teams w przeglądarce), Teams, Slack huddle, Discord, FaceTime, Webex. Nazwy okien są widoczne tylko z uprawnieniem Screen Recording.
-- Skaner procesów: procesy, które istnieją tylko w trakcie udostępniania albo nagrywania, np. `CptHost` w Zoomie. Sam fakt, że działa OBS, CleanShot czy Loom, nic nie znaczy, bo te apki chodzą cały dzień. Dla nich M0 musi znaleźć sygnał, który jest tylko podczas nagrywania, a jak się nie da, zostaje tryb ręczny.
+- Skaner okien: co sekundę `CGWindowListCopyWindowInfo` i szukanie znanych okien. Nazwy okien są widoczne tylko z uprawnieniem Screen Recording. Sygnatury z M0 (szczegóły w `docs/M0-RESULTS.md`):
+  - Chrome i inne przeglądarki na Chromium: okno `<origin> is sharing your screen.` albo `... is sharing a window.` na warstwie 25. Liczy się tylko, gdy jest na ekranie, bo po zatrzymaniu wisi w liście niewidoczne jeszcze ok. 45 s.
+  - Zoom (właściciel okien to `Zoom`): okno `Annotation - Zoom` na ekranie przez całe udostępnianie, także przy schowanych kontrolkach.
+  - Systemowy picker (`SCContentSharingPicker`, używają go Chrome i Safari): okna Control Centre `SharedContentPicker*`. Wykrycie pickera daje reakcję, zanim wyjdzie pierwsza klatka.
+  - Wskaźnik systemowy: okno Control Centre `AudioVideoModule` na ekranie. Zapala się też od kamery i czasem znika z listy, więc jest tylko sygnałem pomocniczym.
+  - Teams, Meet z zalogowanym kontem, Slack huddle, Discord, FaceTime, Webex, Safari: do sprawdzenia w M6.
+- Udostępnianie jednej karty w Chrome nie tworzy żadnego okna. Widać je tylko przez Accessibility: tytuł okna dostaje dopisek „Tab content shared”, a pasek narzędzi grupę „Sharing this tab to ...”. Teksty są tłumaczone, więc trzeba je znać per język.
+- Skaner procesów: QuickTime nagrywa przez proces `screencapture` z `-v` w argumentach, który żyje tylko w trakcie nagrywania. `CptHost` i `aomhost` w Zoomie żyją przez całe spotkanie, więc znaczą tylko „jestem na spotkaniu”, nie „udostępniam”. Sam fakt, że działa OBS, CleanShot czy Loom, nic nie znaczy, bo te apki chodzą cały dzień; dla nich zostaje tryb ręczny, dopóki nie znajdziemy lepszego sygnału.
 - Sygnatury w pliku `signatures.json` (apka, nazwa okna lub procesu, typ: rozmowa albo nagrywanie). Nowa apka to nowy wpis, bez zmian w kodzie.
 - Tryb ręczny: globalny skrót i przycisk „Go Ghost” przed rozmową. To jedyna metoda, która działa zawsze.
 - Stan to zbiór aktywnych źródeł, np. {Zoom, nagrywanie QuickTime, tryb ręczny}. Ghost działa, dopóki zbiór nie jest pusty, więc koniec jednego źródła nie wyłącza go, gdy trwa drugie.
 - Opóźnienie na start (ok. 1 s) i na koniec (ok. 5 s), żeby Ghost nie mrugał przy przełączaniu okien.
-- Zniknięcie paska to jeszcze nie koniec. Chrome ma na pasku przycisk „Hide”, Zoom pozwala schować swoje kontrolki, a cofnięcie uprawnienia Screen Recording w trakcie czyści wszystkie nazwy okien. W takich przypadkach Ghost czeka (stan „hold”) i przywraca dopiero, gdy rozmowa naprawdę się skończy albo użytkownik to potwierdzi (kliknięciem albo skrótem „Go Ghost”, który działa też przy powierzchni „nic”). M0 szuka drugiego sygnału, który trwa przez całe udostępnianie.
-- Do sprawdzenia w M0: dokładne nazwy okien w każdej apce i czy da się złapać już okno wyboru udostępniania (wtedy Ghost działa, zanim pierwsza klatka wyjdzie).
+- Zniknięcie paska to jeszcze nie koniec. Chrome ma na pasku przycisk „Hide”, Zoom pozwala schować swoje kontrolki, a cofnięcie uprawnienia Screen Recording w trakcie czyści wszystkie nazwy okien. W takich przypadkach Ghost czeka (stan „hold”) i przywraca dopiero, gdy rozmowa naprawdę się skończy albo użytkownik to potwierdzi (kliknięciem albo skrótem „Go Ghost”, który działa też przy powierzchni „nic”).
+- Drugi sygnał z M0: w Zoomie `Annotation - Zoom` zostaje przy schowanych kontrolkach. W Chrome schowany pasek wygląda w liście tak samo jak zatrzymany, więc rozstrzyga `AudioVideoModule`: pasek niewidoczny + wskaźnik włączony = „hold”, pasek niewidoczny + wskaźnik wyłączony = koniec.
+- Koszt: polling co sekundę to ok. 4 ms na odczyt i ok. 0,2% CPU, a wykrycie trwa ok. 0,6 s. Wyzwalacze zdarzeniowe nie są potrzebne.
 
 ### 2.2 Quiet: wyciszanie
 
 - Trybu Skupienia nie da się włączyć przez API. Ghost dołącza dwa Skróty („Ghost Focus On” i „Ghost Focus Off”, akcja „Set Focus”) i odpala je przez `shortcuts run`.
 - Onboarding instaluje Skróty jednym kliknięciem (plik `.shortcut` podpisany przez `shortcuts sign`).
-- Ghost wyłącza tylko to, co sam włączył. Jeśli Skupienie było włączone wcześniej albo użytkownik zmienił je w trakcie rozmowy (np. na „Work”), Ghost go nie rusza. Do tego trzeba umieć odczytać bieżące Skupienie, co sprawdza M0.
+- Pliki skrótów powstają ze skryptu (plist z akcją `is.workflow.actions.dnd.set`, podpisany `shortcuts sign --mode anyone`), import to jedno kliknięcie „Add Shortcut”. `shortcuts run` trwa ok. 0,2 s.
+- Ghost wyłącza tylko to, co sam włączył. Jeśli Skupienie było włączone wcześniej albo użytkownik zmienił je w trakcie rozmowy (np. na „Work”), Ghost go nie rusza. Bieżące Skupienie widać w liście okien: gdy jakiekolwiek jest włączone, Control Centre pokazuje okno `FocusModes` (przy domyślnym ustawieniu paska menu „Show When Active”). Nie mówi, które, ale to wystarcza.
 - Skupienie synchronizuje się z iPhone'em, jeśli włączone jest „Share across devices”. Onboarding o tym mówi.
 - Wyciszenie dźwięków systemowych: do sprawdzenia w M2.
 
@@ -54,8 +62,8 @@ Apple nie daje API, które mówi „ktoś nagrywa ekran”, więc Ghost zgaduje 
 - Reguły per apka: schowaj całą apkę, zminimalizuj okna pasujące do wzorca w tytule albo nic nie rób.
 - Domyślna lista: Messages, WhatsApp, Messenger, Telegram, Signal, Mail, Passwords, 1Password, Bitwarden, Keychain Access, Photos oraz karty przeglądarki z bankiem albo trybem prywatnym (po tytule).
 - Ghost nigdy nie chowa apki ani okna, przez które trwa udostępnianie. Dotyczy to też komunikatorów z listy (WhatsApp czy Messenger same umieją udostępniać ekran) i okna przeglądarki z kartą Meet.
-- Jak: `NSRunningApplication.hide()` dla całych apek (bez uprawnień) i Accessibility API do minimalizacji pojedynczych okien.
-- Ikony na pulpicie: okno na poziomie pulpitu z tapetą zasłania ikony bez restartu Findera.
+- Jak: `NSRunningApplication.hide()` dla całych apek (bez uprawnień) i Accessibility API do minimalizacji pojedynczych okien. Z M0: `hide()` i `unhide()` zwracają `false`, nawet gdy działają, więc wynik sprawdzamy przez `isHidden` po chwili. Okien na pełnym ekranie nie da się zminimalizować (AX zgłasza sukces i nic się nie dzieje), a AX widzi tylko okna z bieżącego Space'a, więc te przypadki obsługuje tylko chowanie całej apki.
+- Ikony na pulpicie: okno na poziomie `desktopIconWindow + 1` zasłania ikony bez restartu Findera. Tapeta do zasłony pochodzi ze zrzutu okna tapety przez ScreenCaptureKit, bo `NSWorkspace.desktopImageURL` zwrócił domyślny obrazek zamiast prawdziwej tapety.
 - Jedno kliknięcie: po wykryciu udostępniania przycisk „Hide private apps (4)”. Bez nazw apek, dopóki M0 nie potwierdzi, że okna Ghosta są niewidoczne dla widzów (patrz 2.4). Przy powierzchni „nic” to samo robi skrót klawiszowy.
 - Przywracanie: Ghost odkrywa tylko to, co sam schował, i nie rusza okien, które były schowane albo zminimalizowane wcześniej.
 - Dziennik przywracania: co Ghost schował i co włączył (bundle ID, PID, ID okien, flaga „Skupienie włączone przez Ghosta”, bez tytułów) trafia na bieżąco do pliku. Po crashu albo wymuszonym zamknięciu Ghost przy następnym starcie odtwarza stan sprzed. Przy normalnym wyjściu przywraca wszystko przed zamknięciem.
@@ -65,8 +73,8 @@ Apple nie daje API, które mówi „ktoś nagrywa ekran”, więc Ghost zgaduje 
 - W trakcie udostępniania Ghost śledzi apkę na wierzchu i tytuł jej okna.
 - Reguły: lista apek + wzorce tytułów (`.env`, `id_rsa`, `credentials`, „Passwords”, „Bank”, „Private Browsing”, „Incognito”).
 - Reakcja: charakterystyczny dźwięk, czerwona kropka i opcjonalnie od razu ponowne schowanie okna. Jeśli użytkownik celowo wróci do schowanej apki, Ghost ostrzega raz i do końca tego udostępniania jej nie chowa, żeby nie walczyć z użytkownikiem.
-- Widoczność dla widzów: fora Apple piszą, że od macOS 15.4 `sharingType = .none` nie chowa okna przed ScreenCaptureKit. Test na tym Macu (macOS 26.6.2, 10.12.2026) pokazał coś odwrotnego: okno z `.none` nie trafiło ani do strumienia ScreenCaptureKit, ani do `screencapture`, a zwykłe okno obok trafiło. Zoom, Meet i Teams mogą przechwytywać inaczej, więc M0 sprawdza je osobno.
-- Zasada do czasu M0: wszystkie okna Ghosta mają `sharingType = .none`, ale w trakcie udostępniania nie pokazują nazw apek ani tytułów. Jeśli M0 potwierdzi, że Zoom, Meet i Teams respektują `.none`, ostrzeżenia mogą pokazywać szczegóły.
+- Widoczność dla widzów: fora Apple piszą, że od macOS 15.4 `sharingType = .none` nie chowa okna przed ScreenCaptureKit. Testy na tym Macu (macOS 26.6.2) pokazały coś odwrotnego: okna z `.none` nie ma w `screencapture`, w strumieniu Chrome (tę samą ścieżkę używa Meet) ani u widza w Zoomie (Dawid na telefonie). Teams nie jest sprawdzony, test w M6.
+- Zasada: wszystkie okna Ghosta mają `sharingType = .none`, ale w trakcie udostępniania nie pokazują nazw apek ani tytułów, dopóki nie sprawdzimy Teamsa albo Dawid nie zdecyduje inaczej.
 
 ### 2.5 Scan: OCR (wersja 2)
 
@@ -78,7 +86,8 @@ Apple nie daje API, które mówi „ktoś nagrywa ekran”, więc Ghost zgaduje 
 ## 3. Gdzie widać Ghosta (do wyboru w ustawieniach)
 
 - Pasek menu (domyślnie): `MenuBarExtra` w stylu okna. Pokazuje status, wykrytą apkę, przełącznik Ghosta i szybkie akcje. Ikona: SF Symbol, wypełniona, gdy Ghost działa.
-- Notch: zwinięty to mała kropka statusu przy wycięciu, po najechaniu rozwija się w panel z akcjami. Na Macach bez notcha pigułka u góry na środku. Na start `DynamicNotchKit` (MIT), a jeśli nie dogada się z Liquid Glass, własny `NSPanel`.
+- Notch: zwinięty to mała kropka statusu przy wycięciu, po najechaniu rozwija się w panel z akcjami. Na Macach bez notcha pigułka u góry na środku. Własny `NSPanel` (decyzja z M0): tryb floating w `DynamicNotchKit` używa starego `NSVisualEffectView` zamiast Liquid Glass, a jedna klasa panelu trzyma `sharingType`, poziom okna i brak aktywacji w jednym miejscu.
+- Z M0: przy zatłoczonym pasku menu ikona Ghosta potrafi schować się pod notchem, dlatego notch i pigułka mają sens także jako zapas. Przyciski w panelach apki bez Docka rysują się jako nieaktywne, trzeba wymusić `controlActiveState` na `.key`.
 - Pływająca pigułka (później): mała szklana kapsuła do przeciągania.
 - Nic: żadnego okna ani ikony. Ghost działa przez skróty („Go Ghost” i „Hide private apps”) i dźwięki. Ustawienia otwierają się po ponownym uruchomieniu apki z Findera albo Spotlight, a wyjście jest w Ustawieniach.
 
@@ -88,7 +97,7 @@ Pasek menu, notch i pigułkę można łączyć, np. pasek menu i notch. „Nic�
 
 - Onboarding (pierwsze uruchomienie): krótko, co robi Ghost, potem karty uprawnień. Każda ma status i przycisk, który otwiera właściwe miejsce w Ustawieniach systemowych:
   - Screen Recording (nazwy okien do automatycznego wykrywania, a w v2 OCR),
-  - Accessibility (minimalizacja okien, tytuł aktywnego okna),
+  - Accessibility (minimalizacja okien, tytuł aktywnego okna, wykrywanie udostępnianej karty w Chrome),
   - instalacja Skrótów do Skupienia.
 - Ustawienia w stylu Ustawień systemowych (`NavigationSplitView` z paskiem bocznym, `Form` w stylu `.grouped`). Sekcje:
   - General (start z systemem, skróty, gdzie widać Ghosta),
@@ -133,7 +142,6 @@ Apple: SwiftUI, AppKit, CoreGraphics, ApplicationServices (Accessibility), Scree
 Zewnętrzne:
 
 - `KeyboardShortcuts` (sindresorhus, MIT): globalne skróty z natywnym polem do nagrywania,
-- `DynamicNotchKit` (MIT, macOS 13+): notch,
 - `Sparkle` (MIT, z fragmentami na BSD): aktualizacje po upublicznieniu.
 
 Narzędzia: XcodeGen (`brew install xcodegen`) do generowania projektu, `swift-format` z toolchaina.
@@ -169,22 +177,24 @@ ghost/
 
 - Jednostkowe (Swift Testing): dopasowanie reguł, wzorce i sumy kontrolne (Luhn, IBAN, PESEL), zbiór źródeł z opóźnieniami i stanem „hold”, przywracanie (odkrywa tylko to, co schował Ghost), odtwarzanie z dziennika po crashu.
 - Fixtury wykrywania: listy okien zapisane w JSON podczas prawdziwego udostępniania w każdej apce, oczyszczone skryptem `scripts/scrub`. Testy na nich łapią regresje sygnatur.
-- E2E automatyczne: lokalna strona z `getDisplayMedia()` odpalona w Chrome i Safari wywołuje prawdziwy pasek udostępniania, więc da się sprawdzić wykrywanie przeglądarek bez rozmowy. Nagrywanie w QuickTime też da się odpalić skryptem.
+- E2E automatyczne: lokalna strona z `getDisplayMedia()` (`spike/share-test.html`) w osobnym profilu Chrome sterowanym przez DevTools wywołuje prawdziwy pasek udostępniania, więc da się sprawdzić wykrywanie przeglądarek bez rozmowy. Niezawodnie działa z flagami `--disable-features=UseSCContentSharingPicker` i `--auto-select-desktop-capture-source=Entire screen`; systemowy picker i prompt Safari nie przyjmowały syntetycznych kliknięć. Nagrywanie `screencapture -v` da się odpalić skryptem.
 - E2E ręczne (checklista): Zoom, Meet, Teams, Slack huddle, Discord, FaceTime, OBS. Ghost włącza się w ciągu 2 s, wyłącza po końcu i wszystko przywraca. Do tego: schowany pasek Chrome, dwa źródła naraz, crash w trakcie (`kill -9`) i ponowne uruchomienie.
 - macOS 27: ten Mac ma 26.6.2, więc w M6, przed wydaniem, test na macOS 27 w darmowej maszynie wirtualnej (UTM) albo po aktualizacji systemu.
 - Lokalnie przed każdym oddaniem: `scripts/check.sh` = `swift-format lint` + build + testy. CI na GitHub Actions po upublicznieniu repo (wtedy za darmo).
 
 ## 11. Etapy
 
-| #   | Etap                    | Co powstaje                                                                                                          | Gotowe, gdy                                                                                                                                                                                                              |
-| --- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M0  | Spike (1-2 dni)         | prototypy w `spike/`, `docs/M0-RESULTS.md`                                                                           | znamy sygnatury Zoom, Meet (Chrome), Teams i nagrywania QuickTime; wiemy, czy te trzy respektują `sharingType = .none`; `shortcuts run` przełącza Skupienie i umiemy odczytać bieżące; wiemy, czy DynamicNotchKit pasuje |
-| M1  | Szkielet                | `project.yml`, apka w pasku menu, puste Ustawienia, onboarding z uprawnieniami, stały podpis, `build.sh`, `check.sh` | apka się instaluje, a uprawnienia przeżywają ponowny build                                                                                                                                                               |
-| M2  | Wykrywanie + wyciszanie | Detection, Quiet, tryb ręczny, dziennik przywracania                                                                 | pierwsza używalna wersja: start udostępniania w Zoomie lub Meet wycisza powiadomienia, koniec odcisza, crash nie zostawia włączonego Skupienia                                                                           |
-| M3  | Chowanie                | Curtain, zasłona pulpitu, przycisk „Hide private apps”                                                               | chowa i przywraca bez strat, nie chowa apki, przez którą trwa rozmowa                                                                                                                                                    |
-| M4  | Ostrzeżenia             | Watch                                                                                                                | wejście na `.env` w trakcie udostępniania daje dźwięk i kropkę                                                                                                                                                           |
-| M5  | Notch                   | Surfaces/Notch, wybór miejsca w ustawieniach                                                                         | notch i pasek menu przełączają się bez restartu                                                                                                                                                                          |
-| M6  | Wydanie                 | ikona, README z GIF-em, DMG, release na GitHubie, test na macOS 27                                                   | da się zainstalować z DMG na czystym koncie                                                                                                                                                                              |
+| #   | Etap                        | Co powstaje                                                                                                          | Gotowe, gdy                                                                                                                                                                                                              |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M0  | Spike (zrobione 10.12.2026) | prototypy w `spike/`, `docs/M0-RESULTS.md`                                                                           | znamy sygnatury Zoom, Meet (Chrome), Teams i nagrywania QuickTime; wiemy, czy te trzy respektują `sharingType = .none`; `shortcuts run` przełącza Skupienie i umiemy odczytać bieżące; wiemy, czy DynamicNotchKit pasuje |
+| M1  | Szkielet                    | `project.yml`, apka w pasku menu, puste Ustawienia, onboarding z uprawnieniami, stały podpis, `build.sh`, `check.sh` | apka się instaluje, a uprawnienia przeżywają ponowny build                                                                                                                                                               |
+| M2  | Wykrywanie + wyciszanie     | Detection, Quiet, tryb ręczny, dziennik przywracania                                                                 | pierwsza używalna wersja: start udostępniania w Zoomie lub Meet wycisza powiadomienia, koniec odcisza, crash nie zostawia włączonego Skupienia                                                                           |
+| M3  | Chowanie                    | Curtain, zasłona pulpitu, przycisk „Hide private apps”                                                               | chowa i przywraca bez strat, nie chowa apki, przez którą trwa rozmowa                                                                                                                                                    |
+| M4  | Ostrzeżenia                 | Watch                                                                                                                | wejście na `.env` w trakcie udostępniania daje dźwięk i kropkę                                                                                                                                                           |
+| M5  | Notch                       | Surfaces/Notch, wybór miejsca w ustawieniach                                                                         | notch i pasek menu przełączają się bez restartu                                                                                                                                                                          |
+| M6  | Wydanie                     | ikona, README z GIF-em, DMG, release na GitHubie, test na macOS 27, zaległości z M0 (niżej)                          | da się zainstalować z DMG na czystym koncie                                                                                                                                                                              |
+
+Zaległości z M0 do zrobienia w M6: Teams (sygnatury i test widza), Meet z zalogowanym kontem, Discord, Safari, zrzuty z Reduce Transparency, okno na innym Space i zasłona przy przełączaniu Space'ów, iPhone przy „Share across devices”.
 
 Po upublicznieniu repo: Sparkle, CI, ewentualnie tap Homebrew.
 
@@ -193,12 +203,12 @@ Wersja 2: OCR, profile, reakcja już na okno wyboru udostępniania, pigułka, sp
 ## 12. Ryzyka
 
 - Wykrywanie to zgadywanie: apki zmieniają nazwy okien. Mitygacja: sygnatury w JSON, fixtury w testach, tryb ręczny zawsze pod ręką.
-- Fałszywy koniec udostępniania (schowany pasek, cofnięte uprawnienie): Ghost przywróciłby wszystko w trakcie rozmowy. Mitygacja: stan „hold” i drugi sygnał z M0.
-- Ghost widoczny dla widzów: na 26.6.2 `sharingType = .none` działa dla ScreenCaptureKit, ale Zoom, Meet i Teams nie są jeszcze sprawdzone. Mitygacja: do czasu M0 bez nazw i tytułów w oknach Ghosta.
+- Fałszywy koniec udostępniania (schowany pasek, cofnięte uprawnienie): Ghost przywróciłby wszystko w trakcie rozmowy. Mitygacja: stan „hold” i drugi sygnał z M0 (`Annotation - Zoom`, `AudioVideoModule`).
+- Ghost widoczny dla widzów: na 26.6.2 `sharingType = .none` działa w Chrome i Zoomie, Teams nie jest sprawdzony. Mitygacja: bez nazw i tytułów w oknach Ghosta do czasu testu Teamsa.
 - Uprawnienia odstraszają: onboarding tłumaczy każde jednym zdaniem. Bez Screen Recording działa tylko tryb ręczny i wykrywanie po procesach (np. Zoom), a chowanie całych apek działa bez żadnych uprawnień.
 - Crash w trakcie: zostawiłby włączone Skupienie i schowane okna. Mitygacja: dziennik przywracania.
 - Bez notaryzacji: tarcie przy pierwszej instalacji. Mitygacja: jasna instrukcja w README, z GIF-em.
-- Skróty do Skupienia: zależą od apki Skróty i akcji „Set Focus” (akcja istnieje na 26.6.2), odczyt bieżącego Skupienia sprawdzamy w M0.
+- Skróty do Skupienia: zależą od apki Skróty i akcji „Set Focus” (działa na 26.6.2). Odczyt bieżącego Skupienia przez okno `FocusModes` zależy od ustawienia paska menu; jeśli ktoś je zmieni, Ghost nie wie, czy Skupienie już było.
 
 ## Źródła
 

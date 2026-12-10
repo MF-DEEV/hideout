@@ -4,15 +4,16 @@ Ghost (working name) is a native macOS menu bar app that gets a Mac ready for sc
 
 ## Status
 
-- 2026-12-10: planning finished, no app code yet.
-- Next step: the M0 spike in [docs/M0-SPIKE.md](docs/M0-SPIKE.md).
+- 2026-12-10: planning finished.
+- 2026-12-10: M0 spike done, results in [docs/M0-RESULTS.md](docs/M0-RESULTS.md), draft PR #2 (`spike/m0`). Teams and a few small checks moved to M6.
+- Next step: M1 (skeleton), only when Dawid says so. Before M1, ask about the bundle identifier and installing XcodeGen.
 
 Read these before starting:
 
 1. [docs/PLAN.md](docs/PLAN.md): the full plan (in Polish): modules, surfaces, design, distribution, tests, milestones M0 to M6.
 2. [docs/DECISIONS.md](docs/DECISIONS.md): what is decided and why.
 3. [docs/RESEARCH.md](docs/RESEARCH.md): what the research and local tests found, with sources.
-4. [docs/M0-SPIKE.md](docs/M0-SPIKE.md): the experiments to run first, including what Dawid has to do.
+4. [docs/M0-SPIKE.md](docs/M0-SPIKE.md) and [docs/M0-RESULTS.md](docs/M0-RESULTS.md): the spike and what it found (signatures, Focus, hiding, cover, notch, polling cost).
 
 ## Working with Dawid
 
@@ -31,7 +32,7 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 - Never commit to or push to `main`. It changes only through pull requests that Dawid merges.
 - `main` starts with an empty bootstrap commit, and the planning docs arrive with the `docs/project-plan` pull request. If that PR isn't merged yet, branch from `docs/project-plan` instead of `main`, and don't push to it.
 - Work on `feat/`, `fix/`, `docs/` or `spike/` branches. Everything M0 produces (`docs/M0-RESULTS.md`, `docs/m0/` screenshots, scrubbed fixtures, `scripts/scrub`, the `spike/` code including `spike/share-test.html`) reaches `main` through a pull request, like everything else. The `spike/` code stays in the repo for reference but never becomes part of the app target.
-- Don't open a pull request unless Dawid asks. When asked, open it as a draft.
+- Commit and push often. At the end of every milestone (M0, M1, ...) open a draft pull request to `main` without being asked; Dawid merges it. Other pull requests only when Dawid asks, always as drafts.
 - No AI attribution anywhere: no `Co-Authored-By` lines, no "Generated with" taglines, no `--author` overrides. Commits use Dawid's git identity (`Dawid Buszta <344369893+MF-DEEV@users.noreply.github.com>`, already the global git config).
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`.
 
@@ -45,7 +46,9 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 ## Environment
 
 - Apple Silicon MacBook with a notch (Mac16,8), no external display, macOS 26.6.2 (Tahoe), Xcode 27.2, Swift 6.4.2, `swift-format` 6.4.4 in the toolchain.
-- Installed call apps: Google Chrome, Microsoft Teams, Discord. Not installed: Zoom, Slack, Arc, OBS, Webex, Loom, CleanShot. Ask Dawid before installing anything, including XcodeGen for M1.
+- Installed call apps: Google Chrome, Zoom 7.2.5 (signed in with Dawid's private account, has Screen Recording), Microsoft Teams, Discord. Not installed: Slack, Arc, OBS, Webex, Loom, CleanShot. `brew install --cask` for pkg-based casks needs `sudo`, which an agent can't type: fetch with `brew fetch --cask` and open the pkg so Dawid can install it.
+- Terminal has Screen Recording and Accessibility. The Focus shortcuts "Ghost Focus On" and "Ghost Focus Off" are installed (made by `spike/focus/make-shortcuts.py`).
+- Call tests: meetings only with Dawid himself, never invite or call anyone. Ask Dawid before installing anything, including XcodeGen for M1.
 - Repo: `~/Desktop/Projekty/ghost`, GitHub `MF-DEEV/ghost` (private for now; it will go public as open source under MIT).
 - `gh` is logged in as `MF-DEEV`.
 
@@ -57,7 +60,7 @@ Reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 - macOS 26 is the minimum. Test on 26, and on 27 before release.
 - UI in English only, strings in a String Catalog.
 - Native look only: Liquid Glass APIs, SF Symbols, system font and colors. No custom palette, no custom blur.
-- Surfaces: menu bar (default), notch, floating pill (later), or none. Menu bar, notch and pill can be combined; "none" excludes the rest and leaves only hotkeys and sounds.
+- Surfaces: menu bar (default), notch, floating pill (later), or none. Notch and pill use Ghost's own `NSPanel` with `glassEffect`, not DynamicNotchKit. Menu bar, notch and pill can be combined; "none" excludes the rest and leaves only hotkeys and sounds.
 - Everything free: no Apple Developer account, no notarization. A stable self-signed signing identity, a DMG in GitHub Releases, Sparkle once the repo is public, no official Homebrew cask.
 - Ghost turns on Focus by itself when sharing starts. Hiding windows takes one click or a hotkey. Calls and screen recordings have separate toggles. OCR waits for v2, and there is one rule set (no profiles) to start.
 - Detection state is a set of active sources plus a "hold" state, so overlapping sources work and a hidden sharing bar doesn't end the session.
@@ -70,7 +73,7 @@ Reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 Read these before designing anything. Sources and test details are in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 1. No public macOS API reports that another app is capturing the screen. Detection has to combine the window list, running processes and a manual mode.
-2. `NSWindow.sharingType = .none` hid a window from ScreenCaptureKit (`SCStream`, `SCScreenshotManager`) and from `screencapture` on this Mac (macOS 26.6.2, tested 2026-12-10). Forum posts claim it stopped working on 15.4+, so the call apps (Zoom, Meet, Teams) still need their own test in M0. Until then, Ghost windows use `.none` but show no app names, titles or matched text while sharing.
+2. `NSWindow.sharingType = .none` hid a window from ScreenCaptureKit (`SCStream`, `SCScreenshotManager`), from `screencapture`, from Chrome's captured stream (Meet's path) and from a Zoom viewer on this Mac (macOS 26.6.2, tested 2026-12-10). Forum posts claim it stopped working on 15.4+. Teams is untested (M6). Until then, Ghost windows use `.none` but show no app names, titles or matched text while sharing.
 3. Without the Screen Recording permission, `CGWindowListCopyWindowInfo` returns empty `kCGWindowName` for other apps' windows and reports `kCGWindowSharingState` as 0 for almost every window. Owner names, PIDs, layers and bounds are still there.
 4. Focus (Do Not Disturb) has no public API. Toggle it with a Shortcuts shortcut that uses the "Set Focus" action (it exists on 26.6.2), run through `shortcuts run "<name>"`. To distribute a shortcut file: `shortcuts sign --mode anyone -i <in> -o <out>`.
 5. TCC grants (Accessibility, Screen Recording) are tied to the code signature. An ad-hoc rebuild orphans them, while System Settings may still show them as granted. Sign with a stable self-signed identity. To clear a stale grant: `tccutil reset Accessibility <bundle id>` (same for `ScreenCapture`).
@@ -78,6 +81,11 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 7. On first launch, an unnotarized app is blocked. The user opens it from System Settings → Privacy & Security → Open Anyway, or runs `xattr -dr com.apple.quarantine /Applications/Ghost.app`.
 8. macOS 26 already has a Liquid Glass look setting (Clear or Tinted), locked while Reduce Transparency is on. macOS 27 adds a translucency slider. Native glass APIs follow both; a hand-made blur would not.
 9. Glass can't sample other glass. Group glass elements in a `GlassEffectContainer`, and use `glassEffectID` for morphing between states.
+10. On macOS 26 the system screen picker, the recording indicator (`AudioVideoModule`), the Focus indicator (`FocusModes`) and every app's status item are windows owned by Control Centre, visible in the window list. M0-RESULTS.md has the names.
+11. Zoom's windows are owned by `Zoom` (the process is `zoom.us`). `Annotation - Zoom` on screen means Zoom is sharing. Chrome's sharing bar lingers off screen for about 45 s after a share stops. Sharing one Chrome tab creates no window; only Accessibility shows it.
+12. `NSRunningApplication.hide()`/`unhide()` return `false` even when they work; check `isHidden` afterwards. Accessibility sees only windows on the current Space and can't minimize full screen windows.
+13. `NSWorkspace.desktopImageURL(for:)` can return the wrong image; capture the Dock's `Wallpaper-*` window instead.
+14. Panels of an accessory app never become key, so their controls draw as inactive unless `controlActiveState` is forced to `.key`.
 
 ## Code conventions (set up in M1)
 
