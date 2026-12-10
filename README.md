@@ -2,21 +2,55 @@
 
 # Hideout
 
-Hideout is a macOS menu bar app for people who share their screen. When a share starts, it turns on Do Not Disturb. One shortcut hides the apps you'd rather nobody saw, and Hideout beeps if something private comes to the front while you're sharing. When the share ends, it puts everything back.
+Hideout is a macOS menu bar app for people who share their screen. When you start presenting, it turns on Do Not Disturb. One shortcut hides the apps you'd rather nobody saw, and Hideout warns you if something private comes to the front while you share. When you stop, everything comes back.
 
-<p align="center"><img src="docs/media/hideout-notch.gif" width="640" alt="Hideout in the notch: the dot turns blue when a screen recording starts, and the panel opens on hover"></p>
+<p align="center"><img src="docs/media/hero.gif" width="960" alt="A meeting starts presenting. Hideout turns on Do Not Disturb, hides a bank statement and a private note, covers the desktop icons, and puts it all back when the share ends."></p>
 
-Requires macOS 26 or newer.
+Requires macOS 26 or newer. Free and open source under the MIT license.
 
-## What it does
+## It notices the share
 
-- It notices Google Meet and other sites sharing from Chrome, Edge, Brave or Arc, Zoom shares, and screen recordings (QuickTime, the Screenshot app, `screencapture`). For anything else, press Start Hideout (⌃⌥⌘G) before you share.
-- Do Not Disturb goes on when the share starts and off when it ends. If you already had a Focus on, Hideout leaves it alone.
-- Hide Private Apps (⌃⌥⌘P) hides Messages, WhatsApp, Mail, your password manager and the rest of your list, minimizes private and bank browser windows, and covers the desktop icons with your wallpaper. The app you're sharing from stays put.
-- If a `.env` file, a password manager or a bank tab comes to the front while you share, Hideout plays a sound and its icon turns red.
-- Everything comes back when the share ends, when you quit, or on the next launch if Hideout crashed.
+Hideout watches for Google Meet and other sites sharing from Chrome, Edge, Brave or Arc, for Zoom, and for screen recordings (QuickTime, the Screenshot app, `screencapture`). About a second after a share starts, Do Not Disturb goes on, and it goes off again when the share ends. If a Focus was already on, Hideout leaves it alone.
 
-Hideout can sit in the menu bar, around the notch, or nowhere at all (shortcuts only). Pick in Settings → General.
+For any other app, press Start Hideout (⌃⌥⌘G) before you share.
+
+<p align="center"><img src="docs/media/detect.gif" width="600" alt="The Hideout menu says Watching for sharing. A meeting starts presenting, Do Not Disturb turns on, and the menu now says You're sharing your screen."></p>
+
+## Hide private apps
+
+Hide Private Apps (⌃⌥⌘P, or the button in the menu) hides the apps on your private list, minimizes browser and editor windows whose title says Private, Incognito or Bank, and covers the desktop icons and widgets with your wallpaper. The app you're sharing from stays where it is. Show Hidden Apps, or the end of the share, brings everything back.
+
+The default list has Messages, WhatsApp, Messenger, Telegram, Signal, Mail, Passwords, 1Password, Bitwarden, Keychain Access and Photos. Change it in Settings → Curtain.
+
+<p align="center"><img src="docs/media/hide.gif" width="960" alt="During a share, Hide Private Apps hides Preview with a bank statement, minimizes a note titled Private, and covers the desktop icons."></p>
+
+## Warnings while you share
+
+If a private app or a sensitive window comes to the front while you share, Hideout plays a sound and its menu bar icon turns red. Sensitive means a title with `.env`, `id_rsa`, `.pem`, `credentials`, `secrets`, Passwords, Private Browsing, Incognito, InPrivate or Bank, and you can add your own words. It can also hide a private app again right away; bring it back a second time and Hideout lets you have it.
+
+<p align="center"><img src="docs/media/watch.gif" width="800" alt="A .env file comes to the front during a share. The menu bar icon turns red and the menu says Something private is in front."></p>
+
+## Menu bar, notch or nowhere
+
+Hideout can live in the menu bar, around the notch, or nowhere at all, with only the shortcuts. In the notch, a dot shows the state: green while watching, blue while sharing, red when something private is in front. Hover to open the controls. Pick in Settings → General.
+
+<p align="center"><img src="docs/media/notch.gif" width="640" alt="Hovering the notch opens Hideout's controls."></p>
+
+## Setup
+
+On first launch Hideout asks for three things, each with a button that opens the right place in System Settings:
+
+- Screen Recording, to read window names and notice a share. Hideout restarts once after you allow it.
+- Accessibility, to minimize single windows and to see when a browser tab is shared.
+- Two Shortcuts, "Hideout Focus On" and "Hideout Focus Off". macOS has no other way for an app to switch Focus.
+
+Without Screen Recording, Hideout still hides whole apps and Start Hideout still works.
+
+<p align="center"><img src="docs/media/setup.gif" width="640" alt="The setup window with Screen Recording, Accessibility and the Focus shortcuts all allowed."></p>
+
+## Settings
+
+<p align="center"><img src="docs/media/settings.gif" width="800" alt="A walk through the Settings panes: General, Detection, Quiet, Curtain, Watch, Permissions and About."></p>
 
 ## Install
 
@@ -27,16 +61,11 @@ Hideout can sit in the menu bar, around the notch, or nowhere at all (shortcuts 
    xattr -dr com.apple.quarantine /Applications/Hideout.app
    ```
 
-3. On first launch Hideout asks for three things:
-   - Screen Recording, to read window names and notice a share. Hideout restarts once after you allow it.
-   - Accessibility, to minimize single windows and to see when a browser tab is shared.
-   - Two Shortcuts, "Hideout Focus On" and "Hideout Focus Off". macOS has no other way for an app to switch Focus.
-
-Without Screen Recording, Hideout still hides whole apps and Start Hideout still works.
+3. Open Hideout and allow what the setup window asks for.
 
 ## Privacy
 
-Hideout sends nothing anywhere. Window titles stay in memory and never reach a log or a file. What Hideout changed is written to `~/Library/Application Support/Hideout/journal.json` as app and window IDs only, so it can undo a crash.
+Hideout sends nothing anywhere. Window titles stay in memory and never reach a log or a file. What Hideout changed is written to `~/Library/Application Support/Hideout/journal.json` as app and window IDs only, so it can undo it after a crash.
 
 Hideout's own windows are hidden from screen captures (`NSWindow.sharingType = .none`). On macOS 26.6.2 that kept them out of Chrome's capture, a Zoom viewer and `screencapture`. Teams isn't tested yet, so while you share, Hideout's windows show counts and never app names.
 
@@ -45,7 +74,7 @@ Hideout's own windows are hidden from screen captures (`NSWindow.sharingType = .
 - Detection reads window names, so an app update can break it. Signatures live in `Hideout/Resources/signatures.json`.
 - Teams, Slack, Discord, FaceTime, Webex and Safari aren't detected yet. Use Start Hideout.
 - Accessibility only sees windows on the current Space. Windows on other Spaces are covered only by hiding the whole app.
-- Hideout is tested on macOS 26.6.2 only.
+- Tested on macOS 26.6.2 only.
 
 ## Build
 
@@ -58,7 +87,9 @@ scripts/check.sh
 scripts/dmg.sh
 ```
 
-`signing.sh` creates a self-signed certificate once, so macOS keeps Hideout's permissions when you rebuild. `build.sh --install` builds, signs and installs to `/Applications`. `check.sh` lints, builds and runs the tests. `dmg.sh` packs the Release build. The plan (in Polish) is in [docs/PLAN.md](docs/PLAN.md).
+`signing.sh` creates a self-signed certificate once, so macOS keeps Hideout's permissions when you rebuild. `build.sh --install` builds, signs and installs to `/Applications`. `check.sh` lints, builds and runs the tests. `dmg.sh` packs the Release build.
+
+The recordings above come from the real app. [docs/media/README.md](docs/media/README.md) says how to record them again. The plan (in Polish) is in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 

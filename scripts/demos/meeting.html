@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly sync</title>
+<style>
+  :root { color-scheme: dark; font-family: -apple-system, system-ui, sans-serif; }
+  body { margin: 0; background: #17191f; color: #e8e9ee; display: flex; flex-direction: column; height: 100vh; }
+  header { padding: 16px 24px; font-size: 15px; color: #a9acb8; }
+  header b { color: #e8e9ee; font-weight: 600; }
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 24px; }
+  .tile { background: #262932; border-radius: 14px; display: grid; place-items: center; position: relative; }
+  .avatar { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 600; }
+  .name { position: absolute; left: 12px; bottom: 10px; font-size: 13px; color: #c8cad3; }
+  footer { display: flex; justify-content: center; gap: 12px; padding: 18px; }
+  button { font: inherit; font-size: 14px; border: 0; border-radius: 999px; padding: 10px 20px; background: #2f333d; color: #e8e9ee; }
+  #present { background: #3b82f6; color: white; }
+  body.sharing #present { display: none; }
+  #stop { display: none; background: #ef4444; color: white; }
+  body.sharing #stop { display: inline-block; }
+</style>
+</head>
+<body>
+<header><b>Weekly sync</b> · 4 people</header>
+<div class="grid">
+  <div class="tile"><div class="avatar" style="background:#365e4d">AK</div><span class="name">Alex</span></div>
+  <div class="tile"><div class="avatar" style="background:#5b4a2e">SM</div><span class="name">Sam</span></div>
+  <div class="tile"><div class="avatar" style="background:#3c4a6b">JR</div><span class="name">Jordan</span></div>
+  <div class="tile"><div class="avatar" style="background:#4a3b5c">You</div><span class="name">You</span></div>
+</div>
+<footer>
+  <button>Mute</button><button>Camera</button>
+  <button id="present">Present screen</button>
+  <button id="stop">Stop presenting</button>
+  <button>Leave</button>
+</footer>
+<script>
+  let stream = null;
+  document.getElementById('present').onclick = async () => {
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    document.body.classList.add('sharing');
+    stream.getVideoTracks()[0].onended = stop;
+  };
+  function stop() {
+    stream?.getTracks().forEach((t) => t.stop());
+    stream = null;
+    document.body.classList.remove('sharing');
+  }
+  document.getElementById('stop').onclick = stop;
+</script>
+</body>
+</html>

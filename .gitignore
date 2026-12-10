@@ -20,3 +20,5 @@ spike/focus/*.shortcut
 !spike/focus/*.unsigned.shortcut
 spike/notch-demo/.build/
 __pycache__/
+scripts/demos/out/
+!docs/media/*.mp4

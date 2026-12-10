@@ -13,6 +13,7 @@ Hideout (called Ghost until 2026-12-10) is a native macOS menu bar app that gets
 - 2026-12-10: M5 notch on `feat/m5-notch`: Settings → General → Show Hideout: menu bar, around the notch (a glass pill on screens without one), or nowhere. Switches live. Settings and Setup are AppKit windows (`AppWindows`) so any surface can open them; reopening Hideout from Finder opens Settings.
 - 2026-12-10: M6 release on `feat/m6-release`: app icon (`Hideout/Resources/Hideout.icon`, an own ghost glyph, no SF Symbol), `scripts/dmg.sh`, README with a GIF, release v0.1.0 on GitHub (private repo). The things only Dawid can do are listed under "Waiting for Dawid" below.
 - 2026-12-10: renamed Ghost → Hideout (Dawid's pick). The bundle ID `io.github.mf-deev.ghost`, the signing identity "Ghost Local Signing" and its `ghost-signing` keychain keep the old name on purpose: changing them drops the users' grants. The Focus shortcuts are now "Hideout Focus On/Off".
+- 2026-12-10: README rewritten per feature with GIFs recorded from the real app by `scripts/demos/record.sh` (see `docs/media/README.md`). Recording found that desktop widgets sat above the desktop cover; fixed (`desktopIconWindow + 3`).
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 
 Read these before starting:
@@ -106,6 +107,7 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 - Hideout logs to the unified log under the subsystem `io.github.mf-deev.ghost`: `/usr/bin/log stream --level info --predicate 'subsystem == "io.github.mf-deev.ghost"'` (zsh has its own `log` builtin, so use the full path).
 - The restore journal lives in `~/Library/Application Support/Hideout/journal.json` and is deleted when there's nothing to undo.
 - The notch panel is a non-activating `NSPanel` at level `statusBar + 1`. `isFloatingPanel` resets the level, so it must be set first; below the status bar level macOS pushes the window out from under the menu bar. SwiftUI's switch knob doesn't draw in this clear panel, so the notch uses a power button.
+- `scripts/demos/record.sh [scene...]` re-records the README GIFs. It takes over the Mac for a few minutes and restores everything afterwards; ask Dawid first. A privacy guard skips a take if anything but the demo apps is on screen. Always look at every take's frames before committing: the first takes leaked an IDE window and desktop widgets.
 - Screen Recording applies only after Hideout restarts. Onboarding shows "Restart Hideout" when System Settings says yes but window titles are still empty.
 
 ## Code conventions
