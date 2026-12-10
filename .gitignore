@@ -1,0 +1,17 @@
+.DS_Store
+
+build/
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+Ghost.xcodeproj/
+
+*.dmg
+*.zip
+*.mov
+*.mp4
+
+spike/dumps/
+spike/bin/
