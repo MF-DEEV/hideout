@@ -80,6 +80,7 @@ final class AppState {
 
     /// "Go Ghost": starts manual mode, or ends the share if one is going.
     func toggleGhostMode() async {
+        guard isEnabled else { return }
         if monitor.isSharing {
             await monitor.endByUser()
         } else {

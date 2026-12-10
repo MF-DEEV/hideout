@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import KeyboardShortcuts
 import SwiftUI
 
@@ -13,6 +14,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !AppState.isRunningTests else { return }
+        // A hung app must not stall a detection tick for the default 6 s.
+        AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
         state.launch()
         KeyboardShortcuts.onKeyUp(for: .goGhost) { [state] in
             Task { await state.toggleGhostMode() }

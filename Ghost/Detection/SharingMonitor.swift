@@ -59,23 +59,28 @@ final class SharingMonitor {
     }
 
     func tick() async {
-        let current = settings()
-        guard current.enabled else {
+        let now = Date()
+        if let deadline = recoveryDeadline, now >= deadline, !session.isSharing {
+            recoveryDeadline = nil
+            logger.info("Undoing changes left by the last run")
+            await quiet.sharingEnded()
+        }
+        guard settings().enabled else {
             if let transition = session.reset() { await handle(transition) }
             return
         }
         let snapshot = await takeSnapshot()
+        // The switch may have flipped while the snapshot was taken.
+        let current = settings()
+        guard current.enabled else { return }
         let observation = matcher.observe(snapshot, kinds: current.kinds)
         lastObservation = observation
         if let transition = session.update(observation, at: snapshot.time) {
             await handle(transition)
         }
-        if let deadline = recoveryDeadline, snapshot.time >= deadline {
+        if session.isSharing, recoveryDeadline != nil {
+            // A share that's still going after a crash keeps what Ghost turned on.
             recoveryDeadline = nil
-            if !session.isSharing {
-                logger.info("Undoing changes left by the last run")
-                await quiet.sharingEnded()
-            }
         }
     }
 

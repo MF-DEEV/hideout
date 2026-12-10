@@ -22,13 +22,20 @@ struct SharingSession: Equatable, Sendable {
     private(set) var isHolding = false
     private(set) var isManual = false
 
+    /// Window titles were readable at some point in this session. Only then does losing them
+    /// mean "hold": a session found without Screen Recording (a recording process, a shared
+    /// tab) ends the normal way.
+    private var sawTitles = false
     private var firstSeen: Date?
     private var lastSeen: Date?
     /// Sources the user ended by hand. They are ignored until they disappear.
     private var dismissed: Set<String> = []
 
     mutating func update(_ observation: ShareObservation, at now: Date) -> Transition? {
-        dismissed.formIntersection(observation.sharing.union(observation.holding))
+        if observation.titlesVisible {
+            // Unreadable titles hide window sources, which says nothing about whether they're gone.
+            dismissed.formIntersection(observation.sharing.union(observation.holding))
+        }
         let live = observation.sharing.subtracting(dismissed)
 
         guard isSharing else {
@@ -39,10 +46,13 @@ struct SharingSession: Equatable, Sendable {
             let since = firstSeen ?? now
             firstSeen = since
             guard now.timeIntervalSince(since) >= startDelay else { return nil }
+            sawTitles = observation.titlesVisible
             return start(sources: live, at: now)
         }
 
-        if !observation.titlesVisible {
+        if observation.titlesVisible {
+            sawTitles = true
+        } else if sawTitles {
             // Screen Recording stopped working mid-share: every title reads empty, which says
             // nothing about the share. Keep going until the user ends it.
             isHolding = true
@@ -68,6 +78,7 @@ struct SharingSession: Equatable, Sendable {
         isManual = on
         if on {
             guard !isSharing else { return nil }
+            sawTitles = false
             return start(sources: [], at: now)
         }
         guard isSharing, sources.isEmpty else { return nil }
@@ -103,6 +114,7 @@ struct SharingSession: Equatable, Sendable {
 
     private mutating func end() -> Transition {
         isSharing = false
+        sawTitles = false
         sources = []
         isHolding = false
         isManual = false
