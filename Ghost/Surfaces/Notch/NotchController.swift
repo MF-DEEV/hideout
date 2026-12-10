@@ -11,6 +11,9 @@ final class NotchController {
     private(set) var isExpanded = false
     @ObservationIgnored private var panel: NotchPanel?
     @ObservationIgnored private var collapseTask: Task<Void, Never>?
+    /// While expanded, checks where the mouse is. SwiftUI's hover can miss the exit when the
+    /// pointer jumps away, which left the panel open in a test.
+    @ObservationIgnored private var mouseWatch: Timer?
     @ObservationIgnored private var screenObserver: NSObjectProtocol?
     @ObservationIgnored private weak var state: AppState?
     private(set) var geometry: NotchGeometry?
@@ -53,6 +56,8 @@ final class NotchController {
     }
 
     private func removePanel() {
+        mouseWatch?.invalidate()
+        mouseWatch = nil
         collapseTask?.cancel()
         panel?.orderOut(nil)
         panel = nil
@@ -62,12 +67,14 @@ final class NotchController {
     /// Hover in opens at once; hover out waits a moment so crossing the edge doesn't flicker.
     func hover(_ inside: Bool) {
         collapseTask?.cancel()
+        collapseTask = nil
         if inside {
             setExpanded(true)
         } else {
             collapseTask = Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .milliseconds(350))
                 guard !Task.isCancelled else { return }
+                self?.collapseTask = nil
                 self?.setExpanded(false)
             }
         }
@@ -76,9 +83,23 @@ final class NotchController {
     func setExpanded(_ expanded: Bool) {
         guard expanded != isExpanded, let panel, let geometry else { return }
         isExpanded = expanded
+        mouseWatch?.invalidate()
+        mouseWatch = nil
+        if expanded {
+            mouseWatch = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.checkMouse() }
+            }
+        }
         let frame = expanded ? geometry.expandedFrame(height: expandedHeight) : geometry.collapsedFrame
         let animate = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         panel.setFrame(frame, display: true, animate: animate)
+    }
+
+    private func checkMouse() {
+        guard isExpanded, let panel else { return }
+        if !panel.frame.insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation), collapseTask == nil {
+            hover(false)
+        }
     }
 
     func contentHeightChanged(_ height: CGFloat) {

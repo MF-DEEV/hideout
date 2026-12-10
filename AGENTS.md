@@ -11,6 +11,7 @@ Ghost (working name) is a native macOS menu bar app that gets a Mac ready for sc
 - 2026-12-10: M3 Curtain on `feat/m3-curtain`: rules in `curtain.json`, Hide Private Apps (⌃⌥⌘P or the menu) hides whole apps and minimizes windows by title, a desktop cover, restore on share end, quit and after a crash. The sharing app is never hidden. Checked end to end with Calculator and TextEdit test rules.
 - 2026-12-10: M4 Watch on `feat/m4-watch`: while sharing, a private app or a sensitive title (`.env`, `id_rsa`, Bank...) in front plays a sound and turns the menu bar icon red; optionally Ghost hides the app again once. Settings in `watch.json`. Checked end to end with TextEdit and Calculator.
 - 2026-12-10: M5 notch on `feat/m5-notch`: Settings → General → Show Ghost: menu bar, around the notch (a glass pill on screens without one), or nowhere. Switches live. Settings and Setup are AppKit windows (`AppWindows`) so any surface can open them; reopening Ghost from Finder opens Settings.
+- 2026-12-10: M6 release on `feat/m6-release`: app icon (`Ghost/Resources/Ghost.icon`, an own ghost glyph, no SF Symbol), `scripts/dmg.sh`, README with a GIF, release v0.1.0 on GitHub (private repo). The things only Dawid can do are listed under "Waiting for Dawid" below.
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 
 Read these before starting:
@@ -132,6 +133,21 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 - DMG: `Tools/make-dmg.sh`.
 
 Remove this section before the repo goes public. It stays in git history, which only reveals folder names on Dawid's Mac; if that matters, publish from a squashed history.
+
+## Waiting for Dawid
+
+These need Dawid at the Mac, another person in a call, or hardware the agent doesn't have:
+
+1. Teams: share signatures and whether a viewer sees Ghost's `.none` windows. Until then Ghost's windows show no app names while sharing.
+2. Meet signed in with a private Google account, Discord, Slack huddle, FaceTime and Safari signatures (`scripts/e2e-share.sh` covers Chrome only). Safari's prompt and the system picker refuse synthetic clicks.
+3. Reduce Transparency screenshots of the menu, the notch, Settings and Setup. `defaults write com.apple.universalaccess` is refused for scripts.
+4. Spaces: a private window on another Space, and the desktop cover while switching Spaces.
+5. iPhone with Share Across Devices: does it follow Do Not Disturb?
+6. macOS 27: test in a UTM virtual machine or after upgrading.
+7. Install on a clean user account (creating one needs an admin password). The DMG install with quarantine was checked on Dawid's account: Gatekeeper rejects it as expected, `xattr -dr` lets it run, and the grants survive.
+8. The notch pill on a Mac without a notch, and external displays.
+9. Open at login (`SMAppService`): the toggle exists but wasn't run end to end.
+10. Backing up the signing key, the final name, and when the repo goes public (see Open questions).
 
 ## Open questions
 
