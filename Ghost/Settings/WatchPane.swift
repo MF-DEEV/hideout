@@ -16,7 +16,7 @@ struct WatchPane: View {
                     .disabled(!watch.settings.isEnabled)
             } footer: {
                 Text(
-                    "Ghost warns about the apps on your private list and about windows whose title has one of the words below. If you bring an app back twice, Ghost stops hiding it until the share ends."
+                    "Ghost warns about the apps on your private list and about windows whose title has one of the words below. If you bring an app back after Ghost hid it again, Ghost leaves it alone until the share ends."
                 )
                 .foregroundStyle(.secondary)
             }
