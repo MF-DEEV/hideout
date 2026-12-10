@@ -15,6 +15,9 @@ struct ShareObservation: Equatable, Sendable {
     /// Signatures that would keep an ongoing share alive but can't start one
     /// (a hidden Chrome bar while the capture indicator is on).
     var holding: Set<String> = []
+    /// Processes doing the sharing (window owners, the shared tab's browser, the recorder).
+    /// Curtain never hides them.
+    var sharingPIDs: Set<Int32> = []
     /// Share pickers that are open.
     var pickers: Set<String> = []
     /// Control Centre's `AudioVideoModule` is on screen (screen, camera or microphone capture).
@@ -49,16 +52,24 @@ struct SignatureMatcher: Sendable {
         for signature in signatures where kinds.contains(signature.kind) {
             var onScreen = false
             var offScreen = false
+            var pids: Set<Int32> = []
             if let rule = signature.window {
                 for window in snapshot.windows where rule.matches(window) {
                     if window.onScreen { onScreen = true } else { offScreen = true }
+                    pids.insert(window.ownerPID)
                 }
             }
-            if let rule = signature.process, snapshot.processes.contains(where: rule.matches) {
-                onScreen = true
+            if let rule = signature.process {
+                for process in snapshot.processes where rule.matches(process) {
+                    onScreen = true
+                    pids.insert(process.pid)
+                }
             }
-            if let rule = signature.accessibility, snapshot.axTitles.contains(where: rule.matches) {
-                onScreen = true
+            if let rule = signature.accessibility {
+                for title in snapshot.axTitles where rule.matches(title) {
+                    onScreen = true
+                    pids.insert(title.pid)
+                }
             }
 
             switch signature.role {
@@ -67,10 +78,12 @@ struct SignatureMatcher: Sendable {
             case .sharing:
                 if onScreen {
                     observation.sharing.insert(signature.id)
+                    observation.sharingPIDs.formUnion(pids)
                 } else if offScreen, signature.whenOffScreen == .holdWhileCaptureIndicator,
                     observation.captureIndicator
                 {
                     observation.holding.insert(signature.id)
+                    observation.sharingPIDs.formUnion(pids)
                 }
             }
         }

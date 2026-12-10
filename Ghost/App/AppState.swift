@@ -17,6 +17,7 @@ final class AppState {
     let permissions: PermissionsModel
     @ObservationIgnored let journal: JournalBox
     private(set) var monitor: SharingMonitor!
+    let curtain: CurtainController
 
     /// Ghost reacts to screen sharing only while this is on.
     var isEnabled: Bool {
@@ -44,12 +45,14 @@ final class AppState {
         defaults: UserDefaults = .standard,
         permissions: PermissionsModel = PermissionsModel(),
         journal: JournalBox = JournalBox(),
+        curtainStore: CurtainStore = CurtainStore(),
         signatures: [Signature]? = nil,
         runner: ShortcutRunning = ShortcutsCLI()
     ) {
         self.defaults = defaults
         self.permissions = permissions
         self.journal = journal
+        curtain = CurtainController(journal: journal, store: curtainStore)
         defaults.register(defaults: [
             Key.isEnabled: true, Key.finishedOnboarding: false, Key.detectCalls: true, Key.detectRecordings: true,
             Key.quietWhileSharing: true,
@@ -63,7 +66,9 @@ final class AppState {
         let loaded = signatures ?? Self.bundledSignatures()
         let matcher = SignatureMatcher(signatures: loaded, ownPID: ProcessInfo.processInfo.processIdentifier)
         let quiet = QuietController(runner: runner, journal: journal)
-        monitor = SharingMonitor(matcher: matcher, quiet: quiet) { [unowned self] in self.monitorSettings }
+        monitor = SharingMonitor(matcher: matcher, quiet: quiet, curtain: curtain) { [unowned self] in
+            self.monitorSettings
+        }
     }
 
     var monitorSettings: SharingMonitor.Settings {
@@ -75,7 +80,7 @@ final class AppState {
 
     /// Starts detection. Not called in tests.
     func launch() {
-        monitor.start(journalHasFocus: journal.value.focusTurnedOn)
+        monitor.start(recover: !journal.value.isEmpty)
     }
 
     /// "Go Ghost": starts manual mode, or ends the share if one is going.
@@ -86,6 +91,12 @@ final class AppState {
         } else {
             await monitor.setManual(true)
         }
+    }
+
+    /// "Hide private apps" from the menu or the hotkey.
+    func hidePrivateApps() async {
+        guard isEnabled else { return }
+        await monitor.drawCurtain()
     }
 
     private static func bundledSignatures() -> [Signature] {

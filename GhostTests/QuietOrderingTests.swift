@@ -156,7 +156,7 @@ struct QuietOrderingTests {
         let box = tempBox()
         box.update { $0.focusTurnedOn = true }
         let monitor = monitor(runner, box, settings: .init(enabled: false))
-        monitor.start(journalHasFocus: true)
+        monitor.start(recover: true)
         monitor.stop()
         try await Task.sleep(for: .seconds(3.2))
         await monitor.tick()

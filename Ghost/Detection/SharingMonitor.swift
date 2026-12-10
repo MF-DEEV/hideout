@@ -15,27 +15,34 @@ final class SharingMonitor {
 
     private(set) var session = SharingSession()
     private(set) var lastObservation = ShareObservation()
+    /// Every process seen sharing during this session. Curtain never hides them.
+    private(set) var sharingPIDs: Set<Int32> = []
 
     var isSharing: Bool { session.isSharing }
 
     @ObservationIgnored private let matcher: SignatureMatcher
     @ObservationIgnored private let quiet: QuietController
+    @ObservationIgnored private let curtain: CurtainController?
     @ObservationIgnored private let settings: @MainActor () -> Settings
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var polling = false
     @ObservationIgnored private var recoveryDeadline: Date?
     @ObservationIgnored private let logger = Logger(subsystem: "io.github.mf-deev.ghost", category: "Detection")
 
-    init(matcher: SignatureMatcher, quiet: QuietController, settings: @escaping @MainActor () -> Settings) {
+    init(
+        matcher: SignatureMatcher, quiet: QuietController, curtain: CurtainController? = nil,
+        settings: @escaping @MainActor () -> Settings
+    ) {
         self.matcher = matcher
         self.quiet = quiet
+        self.curtain = curtain
         self.settings = settings
     }
 
-    /// Starts polling. If the journal says Ghost left Focus on (a crash or force quit), Ghost
-    /// waits a few seconds: a share that's still going keeps it, otherwise it's turned off.
-    func start(journalHasFocus: Bool) {
-        if journalHasFocus { recoveryDeadline = Date().addingTimeInterval(3) }
+    /// Starts polling. If the journal says Ghost left something changed (a crash or force quit),
+    /// Ghost waits a few seconds: a share that's still going keeps it, otherwise it's undone.
+    func start(recover: Bool) {
+        if recover { recoveryDeadline = Date().addingTimeInterval(3) }
         guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.poll() }
@@ -63,6 +70,7 @@ final class SharingMonitor {
         if let deadline = recoveryDeadline, now >= deadline, !session.isSharing {
             recoveryDeadline = nil
             logger.info("Undoing changes left by the last run")
+            curtain?.restore()
             await quiet.sharingEnded()
         }
         guard settings().enabled else {
@@ -75,6 +83,9 @@ final class SharingMonitor {
         guard current.enabled else { return }
         let observation = matcher.observe(snapshot, kinds: current.kinds)
         lastObservation = observation
+        if session.isSharing || !observation.sharing.isEmpty {
+            sharingPIDs.formUnion(observation.sharingPIDs)
+        }
         if let transition = session.update(observation, at: snapshot.time) {
             await handle(transition)
         }
@@ -89,6 +100,12 @@ final class SharingMonitor {
         if let transition = session.setManual(on, at: Date()) { await handle(transition) }
     }
 
+    /// "Hide private apps": hides what the Curtain rules name, never the sharing apps.
+    func drawCurtain() async {
+        guard session.isSharing, let curtain, !curtain.isDrawn else { return }
+        await curtain.draw(protecting: sharingPIDs.union(lastObservation.sharingPIDs))
+    }
+
     /// The user ends the share by hand (menu or shortcut).
     func endByUser() async {
         if let transition = session.endByUser() { await handle(transition) }
@@ -97,6 +114,7 @@ final class SharingMonitor {
     /// Called while quitting: undo everything before the process exits.
     func restoreForQuit() {
         stop()
+        curtain?.restore()
         quiet.restoreNow()
     }
 
@@ -109,6 +127,8 @@ final class SharingMonitor {
             }
         case .ended:
             logger.info("Sharing ended")
+            sharingPIDs = []
+            curtain?.restore()
             await quiet.sharingEnded()
         }
     }
