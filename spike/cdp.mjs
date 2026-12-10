@@ -1,5 +1,5 @@
 // M0 spike: drive spike/share-test.html in a Chrome started with --remote-debugging-port.
-// Usage: node spike/cdp.mjs <port> <start|tab|stop|state|reload>
+// Usage: node spike/cdp.mjs <port> <start|tab|stop|state|frame|reload>
 // "start" clicks the Start button with a user gesture, so getDisplayMedia() is allowed.
 
 const [port = '9333', action = 'state'] = process.argv.slice(2);
@@ -30,6 +30,8 @@ const expr = {
   tab: "document.getElementById('tab').click(); 'clicked'",
   stop: "document.getElementById('stop').click(); 'clicked'",
   state: "document.getElementById('log').textContent",
+  // Grab the current frame of the captured stream as a PNG data URL.
+  frame: "(() => { const v = document.getElementById('preview'); const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return c.toDataURL('image/png'); })()",
 }[action];
 await send('Page.bringToFront');
 if (action === 'reload') { await send('Page.reload', { ignoreCache: true }); console.log('reloaded'); ws.close(); process.exit(0); }
