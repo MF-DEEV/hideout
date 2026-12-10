@@ -67,10 +67,14 @@ private struct StatusControl: View {
     var body: some View {
         switch status {
         case .granted:
-            Label(permission == .focusShortcuts ? "Installed" : "Allowed", systemImage: "checkmark.circle.fill")
-                .labelStyle(.titleAndIcon)
-                .foregroundStyle(.green)
-                .contentTransition(.symbolEffect(.replace))
+            Label {
+                Text(permission == .focusShortcuts ? "Installed" : "Allowed")
+                    .foregroundStyle(.secondary)
+            } icon: {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            }
+            .contentTransition(.symbolEffect(.replace))
         case .needsRelaunch:
             Button("Restart Ghost") { state.permissions.relaunch() }
         case .missing:
