@@ -17,12 +17,15 @@ final class DesktopCover {
     func show() async {
         guard windows.isEmpty else { return }
         let myGeneration = generation
-        let wallpapers = await Self.captureWallpapers()
+        var wallpapers = Self.demoWallpaper() ?? [:]
+        if wallpapers.isEmpty { wallpapers = await Self.captureWallpapers() }
         guard windows.isEmpty, generation == myGeneration else { return }
         for screen in NSScreen.screens {
             let window = CoverWindow(
                 contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
-            window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+            // Above the icons and the desktop widgets (Notification Centre draws those at
+            // desktopIconWindow + 2 on macOS 26), still far below every app window.
+            window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 3)
             window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
             window.isOpaque = true
             window.hasShadow = false
@@ -48,6 +51,19 @@ final class DesktopCover {
         generation += 1
         windows.forEach { $0.orderOut(nil) }
         windows.removeAll()
+    }
+
+    /// Debug builds started with `-HideoutDemoWallpaper <png>` show that image instead of the
+    /// real wallpaper, so the README recordings match their staged background.
+    private static func demoWallpaper() -> [CGDirectDisplayID: CGImage]? {
+        #if DEBUG
+            guard let path = UserDefaults.standard.string(forKey: "HideoutDemoWallpaper"),
+                let image = NSImage(contentsOfFile: path)?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            else { return nil }
+            return Dictionary(uniqueKeysWithValues: NSScreen.screens.map { ($0.displayID, image) })
+        #else
+            return nil
+        #endif
     }
 
     /// Captures the Dock's `Wallpaper-*` window per display. `NSWorkspace.desktopImageURL`
