@@ -26,6 +26,12 @@ private struct SettingsPaneView: View {
 
     var body: some View {
         switch pane {
+        case .general:
+            GeneralPane()
+        case .detection:
+            DetectionPane()
+        case .quiet:
+            QuietPane()
         case .permissions:
             PermissionsPane()
         case .about:

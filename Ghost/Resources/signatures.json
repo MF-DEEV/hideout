@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "browsers": ["Google Chrome", "Microsoft Edge", "Brave Browser", "Arc", "Chromium", "Vivaldi", "Opera", "Dia"],
+  "signatures": [
+    {
+      "id": "chromium-bar",
+      "kind": "call",
+      "role": "sharing",
+      "window": {
+        "owners": ["$browsers"],
+        "titleSuffixes": [" is sharing your screen.", " is sharing a window."],
+        "layer": 25
+      },
+      "whenOffScreen": "holdWhileCaptureIndicator"
+    },
+    {
+      "id": "chromium-tab",
+      "kind": "call",
+      "role": "sharing",
+      "accessibility": {
+        "owners": ["$browsers"],
+        "titleContains": ["Tab content shared"]
+      }
+    },
+    {
+      "id": "zoom",
+      "kind": "call",
+      "role": "sharing",
+      "window": {
+        "owners": ["Zoom", "zoom.us"],
+        "titleEquals": ["Annotation - Zoom"]
+      }
+    },
+    {
+      "id": "screen-recording",
+      "kind": "recording",
+      "role": "sharing",
+      "process": {
+        "names": ["screencapture"],
+        "flag": "v"
+      }
+    },
+    {
+      "id": "chromium-picker",
+      "kind": "call",
+      "role": "picker",
+      "window": {
+        "owners": ["$browsers"],
+        "titlePrefixes": ["Choose what to share with "]
+      }
+    },
+    {
+      "id": "zoom-picker",
+      "kind": "call",
+      "role": "picker",
+      "window": {
+        "owners": ["Zoom", "zoom.us"],
+        "titleEquals": ["Select a window or an application that you want to share"]
+      }
+    },
+    {
+      "id": "system-picker",
+      "kind": "call",
+      "role": "picker",
+      "window": {
+        "owners": ["Control Centre"],
+        "titlePrefixes": ["SharedContentPickerDisplayControls"]
+      }
+    }
+  ]
+}

@@ -7,7 +7,8 @@ Ghost (working name) is a native macOS menu bar app that gets a Mac ready for sc
 - 2026-12-10: planning finished.
 - 2026-12-10: M0 spike done, results in [docs/M0-RESULTS.md](docs/M0-RESULTS.md), draft PR #2 (`spike/m0`). Teams and a few small checks moved to M6.
 - 2026-12-10: M1 skeleton done on `feat/m1-skeleton`: menu bar app, Settings with empty panes, onboarding with live permission status, stable signing, `scripts/build.sh`, `scripts/check.sh`. Grants survived a rebuild (build 1 to build 2, same designated requirement).
-- Next step: M2 (detection and Focus), only when Dawid says so.
+- 2026-12-10: M2 detection and Quiet on `feat/m2-detection-quiet`: signatures in `Ghost/Resources/signatures.json`, a 1 s poll, a sharing session with hold and manual mode, Do Not Disturb through the shortcuts, a restore journal, the Go Ghost hotkey (⌃⌥⌘G). Checked end to end with a real Chrome share, a `kill -9` mid-share and a Focus that was already on.
+- 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 
 Read these before starting:
 
@@ -96,6 +97,9 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 - Bundle identifier: `io.github.mf-deev.ghost`. Designated requirement: `identifier "io.github.mf-deev.ghost" and certificate leaf = H"7ac035f3b3aad9d49b1565176ebc6494d376dd37"`.
 - Ghost's windows use `sharingType = .none`, so screenshots of them come out empty. For screenshots, run a Debug build with `-GhostAllowCapture YES`: `open -n build/DerivedData/Build/Products/Debug/Ghost.app --args -GhostAllowCapture YES`.
 - Ghost has no Dock icon, so its windows can open behind other apps; `WindowFront.raise` orders them up. Synthetic AppleScript clicks don't activate Ghost, real clicks do (`spike/bin/click`).
+- `scripts/e2e-share.sh launch|start|stop|quit` drives a real Chrome screen share (separate profile, no sign-in, `spike/share-test.html`), which is enough to test detection and Quiet end to end without a call.
+- Ghost logs to the unified log under the subsystem `io.github.mf-deev.ghost`: `/usr/bin/log stream --level info --predicate 'subsystem == "io.github.mf-deev.ghost"'` (zsh has its own `log` builtin, so use the full path).
+- The restore journal lives in `~/Library/Application Support/Ghost/journal.json` and is deleted when there's nothing to undo.
 - Screen Recording applies only after Ghost restarts. Onboarding shows "Restart Ghost" when System Settings says yes but window titles are still empty.
 
 ## Code conventions

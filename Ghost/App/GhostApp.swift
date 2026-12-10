@@ -1,4 +1,6 @@
 import AppKit
+import ApplicationServices
+import KeyboardShortcuts
 import SwiftUI
 
 enum WindowID {
@@ -6,9 +8,31 @@ enum WindowID {
     static let onboarding = "onboarding"
 }
 
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let state = AppState()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard !AppState.isRunningTests else { return }
+        // A hung app must not stall a detection tick for the default 6 s.
+        AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
+        state.launch()
+        KeyboardShortcuts.onKeyUp(for: .goGhost) { [state] in
+            Task { await state.toggleGhostMode() }
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        guard !AppState.isRunningTests else { return }
+        state.monitor.restoreForQuit()
+    }
+}
+
 @main
 struct GhostApp: App {
-    @State private var state = AppState()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+    private var state: AppState { delegate.state }
 
     var body: some Scene {
         MenuBarExtra {
@@ -16,7 +40,7 @@ struct GhostApp: App {
                 .environment(state)
                 .privateWindow()
         } label: {
-            MenuBarLabel(isEnabled: state.isEnabled)
+            MenuBarLabel(isEnabled: state.isEnabled, isSharing: state.monitor.isSharing)
         }
         .menuBarExtraStyle(.window)
 
