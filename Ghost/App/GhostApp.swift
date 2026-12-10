@@ -44,14 +44,21 @@ struct GhostApp: App {
 }
 
 extension OpenWindowAction {
-    /// Opens one of Ghost's windows and brings Ghost to the front. Ghost has no Dock icon,
-    /// so without the activation the window can open behind the frontmost app.
+    /// Opens one of Ghost's windows and brings Ghost to the front.
     @MainActor
     func bringUp(_ id: String) {
         callAsFunction(id: id)
+        WindowFront.raise(id)
+    }
+}
+
+@MainActor
+enum WindowFront {
+    /// Ghost has no Dock icon, so its windows can open behind the frontmost app, both at
+    /// launch and from the menu bar (seen on macOS 26.6.2). Order the window up by hand
+    /// once SwiftUI has made it.
+    static func raise(_ id: String) {
         NSApp.activate()
-        // An accessory app isn't always allowed to come forward (seen on macOS 26.6.2 when
-        // another app was frontmost). Order the window up by hand once SwiftUI has made it.
         DispatchQueue.main.async {
             guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id) == true }) else {
                 return

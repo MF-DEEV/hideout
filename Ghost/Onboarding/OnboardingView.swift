@@ -45,7 +45,10 @@ struct OnboardingView: View {
             .padding(.bottom, 20)
         }
         .frame(width: 560)
-        .onAppear { state.permissions.beginWatching() }
+        .onAppear {
+            state.permissions.beginWatching()
+            WindowFront.raise(WindowID.onboarding)
+        }
         .onDisappear {
             state.permissions.endWatching()
             state.finishedOnboarding = true
