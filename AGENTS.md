@@ -29,8 +29,8 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 ## Git rules
 
 - Never commit to or push to `main`. If `main` does not exist yet, ask Dawid; don't create it.
-- Until `main` exists, the GitHub default branch is `docs/project-plan`. Branch from it, but don't push to it.
-- Work on `feat/`, `fix/`, `docs/` or `spike/` branches. Spike results (`docs/M0-RESULTS.md`, scrubbed fixtures) reach the main line through a pull request, like everything else. The spike code itself never becomes part of the app target.
+- Until `main` exists, the GitHub default branch is `docs/project-plan`. It holds the planning docs. Branch from it, and don't push new work to it.
+- Work on `feat/`, `fix/`, `docs/` or `spike/` branches. Everything M0 produces (`docs/M0-RESULTS.md`, `docs/m0/` screenshots, scrubbed fixtures, `scripts/scrub`, the `spike/` code including `spike/share-test.html`) reaches the main line through a pull request, like everything else. The `spike/` code stays in the repo for reference but never becomes part of the app target.
 - Don't open a pull request unless Dawid asks. When asked, open it as a draft.
 - No AI attribution anywhere: no `Co-Authored-By` lines, no "Generated with" taglines, no `--author` overrides. Commits use Dawid's git identity (`Dawid Buszta <344369893+MF-DEEV@users.noreply.github.com>`, already the global git config).
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`.
@@ -45,7 +45,7 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 ## Environment
 
 - Apple Silicon MacBook with a notch (Mac16,8), no external display, macOS 26.6.2 (Tahoe), Xcode 27.2, Swift 6.4.2, `swift-format` 6.4.4 in the toolchain.
-- Installed call apps: Google Chrome, Microsoft Teams, Discord. Not installed: Zoom, Slack, Arc, OBS, Webex, Loom, CleanShot. Ask Dawid before installing anything.
+- Installed call apps: Google Chrome, Microsoft Teams, Discord. Not installed: Zoom, Slack, Arc, OBS, Webex, Loom, CleanShot. Ask Dawid before installing anything, including XcodeGen for M1.
 - Repo: `~/Desktop/Projekty/ghost`, GitHub `MF-DEEV/ghost` (private for now; it will go public as open source under MIT).
 - `gh` is logged in as `MF-DEEV`.
 
@@ -111,5 +111,5 @@ Remove this section before the repo goes public. It stays in git history, which 
 - Bundle identifier. Proposal: `io.github.mf-deev.ghost`. Ask before M1.
 - Where to back up the private key of the signing certificate.
 - Final name: "Ghost" collides with the Ghost blogging CMS, which hurts search and domains. Decide before the repo goes public.
-- Testing on macOS 27: a free UTM virtual machine, or Dawid upgrades. Needed before M6.
+- Testing on macOS 27: a free UTM virtual machine, or Dawid upgrades. Needed in M6, before the release.
 - When the repo goes public. At that point, translate `docs/PLAN.md` to English and drop the local-paths section above.

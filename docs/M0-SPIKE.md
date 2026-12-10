@@ -18,6 +18,7 @@ The agent can't do these alone. Ask for them at the start:
 3. Sign in with private accounts (Zoom, a private Google account for Meet, Teams, Discord), never company ones.
 4. Help with a viewer. On one Mac this works: share from Chrome and join the same call as a guest from Safari (Meet) or the Zoom web client, then look at what the guest sees. Dawid's phone in the call also works.
 5. Create the two Focus shortcuts in the Shortcuts app if scripting them fails (experiment 3).
+6. Approve `brew install xcodegen`. It is needed from M1 on, not in M0.
 
 ## 1. Share indicator signatures
 
