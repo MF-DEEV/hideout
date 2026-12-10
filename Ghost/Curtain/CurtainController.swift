@@ -95,6 +95,19 @@ final class CurtainController {
         return count
     }
 
+    /// Watch's "hide it again": hides one app that came back to the front while sharing.
+    /// Journaled like any other, so it comes back when sharing ends.
+    func hideAgain(pid: Int32) {
+        guard let app = NSRunningApplication(processIdentifier: pid), !app.isHidden,
+            pid != ProcessInfo.processInfo.processIdentifier
+        else { return }
+        let entry = RestoreJournal.HiddenApp(bundleID: app.bundleIdentifier, pid: pid)
+        if !journal.value.hiddenApps.contains(entry) {
+            journal.update { $0.hiddenApps.append(entry) }
+        }
+        _ = app.hide()
+    }
+
     /// Puts back everything in the journal: apps Ghost hid and windows it minimized.
     /// Also used on launch after a crash, when only the journal is left.
     func restore() {

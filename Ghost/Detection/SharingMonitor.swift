@@ -24,6 +24,7 @@ final class SharingMonitor {
     @ObservationIgnored private let matcher: SignatureMatcher
     @ObservationIgnored private let quiet: QuietController
     @ObservationIgnored private let curtain: CurtainController?
+    @ObservationIgnored private let watch: WatchController?
     @ObservationIgnored private let settings: @MainActor () -> Settings
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var polling = false
@@ -34,11 +35,12 @@ final class SharingMonitor {
 
     init(
         matcher: SignatureMatcher, quiet: QuietController, curtain: CurtainController? = nil,
-        settings: @escaping @MainActor () -> Settings
+        watch: WatchController? = nil, settings: @escaping @MainActor () -> Settings
     ) {
         self.matcher = matcher
         self.quiet = quiet
         self.curtain = curtain
+        self.watch = watch
         self.settings = settings
     }
 
@@ -92,6 +94,9 @@ final class SharingMonitor {
         if let transition = session.update(observation, at: snapshot.time) {
             await handle(transition)
         }
+        if session.isSharing {
+            checkFront(snapshot.front)
+        }
         if session.isSharing, recoveryDeadline != nil {
             // A share that's still going after a crash keeps what Ghost turned on.
             recoveryDeadline = nil
@@ -108,14 +113,32 @@ final class SharingMonitor {
         if let transition = session.setManual(on, at: Date()) { await handle(transition) }
     }
 
+    /// Watch: warn when something private comes to the front, and hide it again if asked to.
+    private func checkFront(_ front: FrontWindow?) {
+        guard let watch, let curtain else { return }
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        let visible = front.flatMap { $0.pid == ownPID ? nil : $0 }
+        let privateIDs = Set(
+            curtain.settings.rules.filter { $0.isEnabled && $0.action == .hideApp }.map(\.bundleID))
+        if let pid = watch.check(front: visible, privateBundleIDs: privateIDs, protectedPIDs: protectedPIDs()) {
+            curtain.hideAgain(pid: pid)
+        }
+    }
+
+    /// The sharing apps, plus in manual mode the apps that were in front when Go Ghost was pressed.
+    private func protectedPIDs() -> Set<Int32> {
+        var protected = sharingPIDs.union(lastObservation.sharingPIDs)
+        if session.sources.isEmpty { protected.formUnion(manualFrontPIDs) }
+        return protected
+    }
+
     /// "Hide private apps": hides what the Curtain rules name, never the sharing apps.
     func drawCurtain() async {
         guard session.isSharing, let curtain, !curtain.isDrawn else { return }
-        var protected = sharingPIDs.union(lastObservation.sharingPIDs)
+        var protected = protectedPIDs()
         if session.sources.isEmpty {
             // Manual mode: Ghost can't see which app shares (a WhatsApp or Signal call, say).
-            // Protect the app that was in front when Go Ghost was pressed and the one in front now.
-            protected.formUnion(manualFrontPIDs)
+            // Protect the app in front now too.
             if let front = NSWorkspace.shared.frontmostApplication?.processIdentifier { protected.insert(front) }
         }
         await curtain.draw(protecting: protected)
@@ -144,6 +167,7 @@ final class SharingMonitor {
             logger.info("Sharing ended")
             sharingPIDs = []
             manualFrontPIDs = []
+            watch?.reset()
             curtain?.restore()
             await quiet.sharingEnded()
         }
@@ -152,12 +176,14 @@ final class SharingMonitor {
     private func takeSnapshot() async -> SystemSnapshot {
         let argumentNames = matcher.processNamesNeedingArguments
         let apps = AXWindowTitles.runningApps(named: matcher.accessibilityOwners)
+        let frontApp = session.isSharing && watch?.settings.isEnabled == true ? FrontWindowReader.frontApp() : nil
         return await Task.detached(priority: .utility) {
             SystemSnapshot(
                 time: Date(),
                 windows: WindowList.snapshot(),
                 processes: ProcessList.snapshot(argumentsFor: argumentNames),
-                axTitles: AXWindowTitles.snapshot(apps: apps))
+                axTitles: AXWindowTitles.snapshot(apps: apps),
+                front: frontApp.map { FrontWindowReader.read(pid: $0.pid, bundleID: $0.bundleID) })
         }.value
     }
 }

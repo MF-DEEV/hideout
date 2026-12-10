@@ -43,7 +43,9 @@ struct GhostApp: App {
                 .environment(state)
                 .privateWindow()
         } label: {
-            MenuBarLabel(isEnabled: state.isEnabled, isSharing: state.monitor.isSharing)
+            MenuBarLabel(
+                isEnabled: state.isEnabled, isSharing: state.monitor.isSharing,
+                isAlerting: state.monitor.isSharing && state.watch.isAlerting)
         }
         .menuBarExtraStyle(.window)
 
