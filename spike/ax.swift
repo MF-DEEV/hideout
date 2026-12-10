@@ -53,13 +53,28 @@ case "tree":
 case "press":
     guard a.count >= 5 else { exit(2) }
     for w in windows(of: pid, matching: a[3]) {
-        if let b = find(w, where: { [kAXButtonRole, "AXLink", "AXMenuItem", kAXRadioButtonRole, kAXCheckBoxRole].contains(str($0, kAXRoleAttribute)) && label($0).contains(a[4]) }) {
+        if let b = find(w, where: { [kAXButtonRole, "AXLink", "AXMenuItem", "AXUnknown", kAXRadioButtonRole, kAXCheckBoxRole].contains(str($0, kAXRoleAttribute)) && label($0).contains(a[4]) }) {
             let r = AXUIElementPerformAction(b, kAXPressAction as CFString)
             print("pressed \(label(b)): \(r.rawValue)")
             exit(r == .success ? 0 : 1)
         }
     }
     print("button not found")
+    exit(1)
+case "center":
+    // Prints the screen center of the first element whose label contains the text, for spike/bin/click.
+    guard a.count >= 5 else { exit(2) }
+    for w in windows(of: pid, matching: a[3]) {
+        if let el = find(w, where: { label($0).contains(a[4]) }) {
+            var p = CGPoint.zero
+            var s = CGSize.zero
+            if let pv = attr(el, kAXPositionAttribute) { AXValueGetValue(pv as! AXValue, .cgPoint, &p) }
+            if let sv = attr(el, kAXSizeAttribute) { AXValueGetValue(sv as! AXValue, .cgSize, &s) }
+            print("\(Int(p.x + s.width / 2)) \(Int(p.y + s.height / 2))")
+            exit(0)
+        }
+    }
+    print("not found")
     exit(1)
 default:
     exit(2)

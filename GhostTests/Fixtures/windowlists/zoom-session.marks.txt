@@ -1,0 +1,23 @@
+14:16:33 idle-start
+14:16:41 start-meeting
+14:16:59 join (video off, muted)
+14:17:21 share-picker-open
+14:17:41 share-picker-open
+14:17:54 share-picker-open
+14:18:09 share-screen-start
+14:19:08 zoom relaunch after permission
+14:19:22 start-meeting-2
+14:19:32 join-2
+14:19:48 share-picker-open-2
+14:19:53 share-screen-start-2
+14:20:19 hide-controls
+14:20:47 hide-controls (menu)
+14:21:22 hide-controls (click)
+14:21:38 stop-share
+14:21:55 show-controls hotkey
+14:22:05 stop-share
+14:22:28 share-picker-open-3
+14:22:33 share-window-start
+14:22:52 stop-share-window
+14:23:00 end-meeting
+14:23:19 meeting-ended

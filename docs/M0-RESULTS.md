@@ -14,7 +14,7 @@ Tools written for the spike:
 
 ## 1. Share indicator signatures
 
-Done for Chrome (screen, window, tab, hidden bar, picker), `screencapture -v` and QuickTime. Zoom, Meet, Teams, Discord and Safari are still open.
+Done for Chrome (screen, window, tab, hidden bar, picker), Zoom (screen, window, hidden controls, picker), `screencapture -v` and QuickTime. Meet, Teams, Discord and Safari are still open.
 
 ### What every app has in common: Control Centre windows
 
@@ -47,6 +47,26 @@ What this means for Ghost:
 - Tab sharing is invisible to the window list. It needs the Accessibility permission and a look at Chrome's window titles (the suffix is localized, so Ghost needs the string per language or a structural check). Meet offers "share a tab", so this matters. New for the plan.
 - `CGWindowListCopyWindowInfo(.optionAll)` returns all of this without Accessibility, but only with Screen Recording (titles are empty without it).
 
+### Zoom 7.2.5
+
+Recorded in solo meetings (only Dawid's account, camera off, muted). Fixture: `zoom-session.jsonl`, with the timeline of actions in `zoom-session.marks.txt`. The window owner name is `Zoom`, the process is `zoom.us`.
+
+| Phase | Signature |
+| --- | --- |
+| In a meeting, not sharing | window `Zoom Meeting` (layer 0); processes `CptHost` and (second meeting) `aomhost` start when the meeting starts, not when sharing starts |
+| Picker open | window `Select a window or an application that you want to share`, layer 3, about 1029x641, on screen. It exists off screen during the whole meeting. Zoom uses its own picker, not the system one. While it shows thumbnails, `AudioVideoModule` is on |
+| Sharing the screen | `Annotation - Zoom` (layer 96, full screen size, on screen), `zoom annotation entrypoint` (layer 96, 56x56), `zoom share statusbar window` and `zoom share toolbar window` (layer 97), `AudioVideoModule` on |
+| Sharing one window | the same, but `Annotation - Zoom` has the size of the shared window, and a `Window` label window (66x20) appears, the same one Chrome showed for a window share |
+| Floating controls hidden (⌃⌥⌘H) | status bar and toolbar windows stay in the list off screen; `Annotation - Zoom` and `AudioVideoModule` stay on screen |
+| Stopped | `Annotation - Zoom` and the entrypoint disappear within 1 s, `AudioVideoModule` turns off; the status bar and toolbar windows stay in the list off screen until the meeting ends; `CptHost` and `aomhost` keep running until the meeting ends |
+
+What this means for Ghost:
+
+- `Annotation - Zoom` on screen is the Zoom signal: it is there for the whole share, survives hidden controls and goes away at once when sharing stops.
+- `CptHost` only means "in a meeting". PLAN.md uses it as the example of a sharing-only process; that is wrong for Zoom 7.2.5.
+- The camera preview before joining turned `AudioVideoModule` on (14:16:42 to 14:16:58 in the marks), so that indicator also lights up for the camera. Muted in the meeting with the camera off, it stayed off.
+- Zoom's meeting preview window title contains the account name (`<name>'s Zoom Meeting`). Window titles must never reach logs, as decided.
+
 ### `screencapture -v` and QuickTime
 
 - `screencapture -v`: a `screencapture` process plus `AudioVideoModule` on screen. The indicator turns off about 1 s after the recording ends.
@@ -54,7 +74,7 @@ What this means for Ghost:
 
 ### Fixtures
 
-`GhostTests/Fixtures/windowlists/`: `chrome-test-screen`, `chrome-test-window`, `chrome-test-tab`, `chrome-test-hide`, `chrome-test-picker`, `chrome-test-syspicker`, `screencapture-v`, `sc-linger`, `quicktime-screen`, `quicktime-stop`, `idle-av`. Made with `scripts/scrub --every 5`, 4.7 MB in total.
+`GhostTests/Fixtures/windowlists/`: `zoom-session` (+ `.marks.txt`), `chrome-test-screen`, `chrome-test-window`, `chrome-test-tab`, `chrome-test-hide`, `chrome-test-picker`, `chrome-test-syspicker`, `screencapture-v`, `sc-linger`, `quicktime-screen`, `quicktime-stop`, `idle-av`. Made with `scripts/scrub --every 5`, 4.7 MB in total.
 
 ## 2. Do the call apps honor `sharingType = .none`?
 
@@ -122,12 +142,11 @@ Both targets (under 2 s, under 1% CPU) are met with plain 1 s polling. Event-dri
 
 ## Still open (needs Dawid)
 
-1. Install Zoom: `brew install --cask zoom` needs `sudo` for its pkg installer, which the agent can't type.
-2. Signatures for Zoom, Meet (Chrome, signed in with a private Google account), Teams and Discord. Meetings only with yourself, nobody gets invited.
-3. Experiment 2 for Zoom and Teams, with Dawid as the viewer (guest from Safari, Zoom web client or phone).
-4. Safari share signature (its prompt and the system picker didn't accept synthetic clicks).
-5. Reduce Transparency screenshots for experiment 6.
-6. Window on another Space (experiment 4), Spaces switching with the cover (experiment 5), iPhone and "Share across devices" (experiment 3).
+1. Signatures for Meet (Chrome, signed in with a private Google account), Teams and Discord. Meetings only with yourself, nobody gets invited.
+2. Experiment 2 for Zoom and Teams, with Dawid as the viewer (guest from Safari, Zoom web client or phone).
+3. Safari share signature (its prompt and the system picker didn't accept synthetic clicks).
+4. Reduce Transparency screenshots for experiment 6.
+5. Window on another Space (experiment 4), Spaces switching with the cover (experiment 5), iPhone and "Share across devices" (experiment 3).
 
 ## What changes in the plan
 
@@ -136,6 +155,7 @@ To fold into PLAN.md, DECISIONS.md and AGENTS.md once the open items are done:
 - Detection sources: add the system picker (Control Centre `SharedContentPicker*`) as an early, app-independent source, and `AudioVideoModule` as a supporting one. Browser bar on screen = active, bar off screen = needs a second signal.
 - Tab sharing in Chromium browsers needs Accessibility. Accessibility becomes a detection permission, not only a hiding one.
 - QuickTime: detect `screencapture` with `-v` in its arguments.
+- Zoom: `Annotation - Zoom` on screen, not `CptHost`.
 - Focus: ship signed shortcut files, read state from the `FocusModes` window.
 - Hiding: check `isHidden` after a delay, skip full screen windows, other Spaces only through app hiding.
 - Desktop cover: wallpaper from a ScreenCaptureKit capture, not `desktopImageURL`.

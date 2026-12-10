@@ -22,7 +22,7 @@ import sys
 # redacted unless they match KEEP_TITLE below.
 RELATED_OWNERS = {
     "Google Chrome", "Safari", "Microsoft Edge", "Brave Browser", "Arc", "Firefox", "Chromium",
-    "zoom.us", "Microsoft Teams", "Discord", "FaceTime", "QuickTime Player", "Slack", "Webex",
+    "zoom.us", "Zoom", "Microsoft Teams", "Discord", "FaceTime", "QuickTime Player", "Slack", "Webex",
     "Loom", "OBS", "OBS Studio", "Control Centre", "Window Server", "screencapture", "Screenshot",
     "screencaptureui", "UserNotificationCenter", "Dock", "Notification Centre", "Ghost",
 }
@@ -70,7 +70,10 @@ KEEP_TITLE = [
                r"tracking|Open)$"),
     # Call app windows, filled in as experiment 1 finds them.
     re.compile(r"^(Zoom|Zoom Meeting|Zoom Workplace|zoom share toolbar window|zoom floating video window|"
-               r"zoom share statusbar window|Screen sharing meeting controls|Meeting Controls|"
+               r"zoom share statusbar window|Annotation - Zoom|zoom annotation entrypoint|ZM_HUD_TOAST_WINDOW|"
+               r"Select a window or an application that you want to share|Zoom Client Healthcheck|"
+               r"Breakout rooms|Breakout rooms - Not started|Menu Window|Menu window|Window|"
+               r"Screen sharing meeting controls|Meeting Controls|"
                r"Sharing control bar|Microsoft Teams|Discord|Screen Recording)$"),
 ]
 
