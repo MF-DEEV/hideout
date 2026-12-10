@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost share test</title>
+<style>
+  :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
+  body { margin: 2rem; max-width: 40rem; }
+  button { font: inherit; padding: .5rem 1rem; margin-right: .5rem; }
+  #log { font-family: ui-monospace, monospace; white-space: pre-wrap; margin-top: 1rem; }
+  video { width: 100%; margin-top: 1rem; background: #0002; }
+</style>
+</head>
+<body>
+<h1>Ghost share test</h1>
+<p>Starts a real screen share in this browser with no call. Serve over localhost
+(<code>python3 -m http.server 8765 -d spike</code>) and open
+<code>http://localhost:8765/share-test.html</code>.</p>
+<button id="start">Start sharing</button>
+<button id="tab">Share this tab</button>
+<button id="stop" disabled>Stop</button>
+<div id="log"></div>
+<video id="preview" autoplay muted playsinline></video>
+<script>
+  const log = (m) => { document.getElementById('log').textContent += new Date().toISOString().slice(11, 23) + ' ' + m + '\n'; };
+  let stream = null;
+  const startBtn = document.getElementById('start');
+  const stopBtn = document.getElementById('stop');
+  function stopped() {
+    stream = null;
+    startBtn.disabled = false;
+    document.getElementById('tab').disabled = false;
+    stopBtn.disabled = true;
+    document.getElementById('preview').srcObject = null;
+    log('sharing stopped');
+    document.title = 'Ghost share test: idle';
+  }
+  async function share(options) {
+    log('picker requested');
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia(options);
+    } catch (e) {
+      log('picker closed: ' + e.name);
+      return;
+    }
+    const track = stream.getVideoTracks()[0];
+    log('sharing started: ' + (track.getSettings().displaySurface || 'unknown') + ' / ' + track.label);
+    track.onended = stopped;
+    document.getElementById('preview').srcObject = stream;
+    startBtn.disabled = true;
+    document.getElementById('tab').disabled = true;
+    stopBtn.disabled = false;
+    document.title = 'Ghost share test: sharing';
+  }
+  startBtn.onclick = () => share({ video: true, audio: false });
+  document.getElementById('tab').onclick = () => share({ video: true, audio: false, preferCurrentTab: true });
+  stopBtn.onclick = () => { stream && stream.getTracks().forEach(t => t.stop()); stopped(); };
+  document.title = 'Ghost share test: idle';
+</script>
+</body>
+</html>
