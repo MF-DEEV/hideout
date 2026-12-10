@@ -8,6 +8,7 @@ Ghost (working name) is a native macOS menu bar app that gets a Mac ready for sc
 - 2026-12-10: M0 spike done, results in [docs/M0-RESULTS.md](docs/M0-RESULTS.md), draft PR #2 (`spike/m0`). Teams and a few small checks moved to M6.
 - 2026-12-10: M1 skeleton done on `feat/m1-skeleton`: menu bar app, Settings with empty panes, onboarding with live permission status, stable signing, `scripts/build.sh`, `scripts/check.sh`. Grants survived a rebuild (build 1 to build 2, same designated requirement).
 - 2026-12-10: M2 detection and Quiet on `feat/m2-detection-quiet`: signatures in `Ghost/Resources/signatures.json`, a 1 s poll, a sharing session with hold and manual mode, Do Not Disturb through the shortcuts, a restore journal, the Go Ghost hotkey (⌃⌥⌘G). Checked end to end with a real Chrome share, a `kill -9` mid-share and a Focus that was already on.
+- 2026-12-10: M3 Curtain on `feat/m3-curtain`: rules in `curtain.json`, Hide Private Apps (⌃⌥⌘P or the menu) hides whole apps and minimizes windows by title, a desktop cover, restore on share end, quit and after a crash. The sharing app is never hidden. Checked end to end with Calculator and TextEdit test rules.
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 
 Read these before starting:
