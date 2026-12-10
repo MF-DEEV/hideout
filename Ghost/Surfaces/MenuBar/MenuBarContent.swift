@@ -88,6 +88,9 @@ struct MenuBarContent: View {
                 GhostModeButton(isSharing: state.monitor.isSharing) {
                     Task { await state.toggleGhostMode() }
                 }
+                if state.monitor.isSharing {
+                    CurtainButton()
+                }
                 if state.journal.value.focusTurnedOn {
                     Label("Do Not Disturb is on", systemImage: "moon.fill")
                         .font(.callout)
@@ -155,5 +158,41 @@ private struct GhostModeButton: View {
         .buttonStyle(.glassProminent)
         .controlSize(.large)
         .help(isSharing ? "Put everything back now" : "Get ready before you share")
+    }
+}
+
+/// "Hide Private Apps (3)" while sharing, or "Show Hidden Apps" once they're hidden.
+/// Shows a count, never names.
+private struct CurtainButton: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        let curtain = state.curtain
+        if curtain.isDrawn {
+            Button {
+                curtain.restore()
+            } label: {
+                Label("Show Hidden Apps", systemImage: "eye")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.glass)
+            .help("Bring back what Ghost hid")
+        } else {
+            let count = curtain.hideableAppCount(protecting: state.monitor.sharingPIDs)
+            Button {
+                Task { await state.hidePrivateApps() }
+            } label: {
+                HStack {
+                    Label(count == 0 ? "Hide Private Apps" : "Hide Private Apps (\(count))", systemImage: "eye.slash")
+                    Spacer()
+                    if let shortcut = KeyboardShortcuts.getShortcut(for: .hidePrivateApps) {
+                        Text(shortcut.description).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.glass)
+            .help("Hide the apps on your private list, except the one you're sharing from")
+        }
     }
 }

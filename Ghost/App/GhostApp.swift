@@ -20,6 +20,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         KeyboardShortcuts.onKeyUp(for: .goGhost) { [state] in
             Task { await state.toggleGhostMode() }
         }
+        KeyboardShortcuts.onKeyUp(for: .hidePrivateApps) { [state] in
+            Task { await state.hidePrivateApps() }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
