@@ -97,7 +97,7 @@ record() { # name seconds
 waitRecord() { (( rec_pid )) && wait $rec_pid; rec_pid=0; }
 rec_pid=0
 
-# Encodes a take. crop is in points of a 1512x982 screen (x y w h); output width in pixels.
+# Encodes a take. crop is in points of a 1512x982 screen (x y w h); width is the README's width in pixels.
 encode() { # name x y w h width poster-second [start] [duration]
     local name=$1 x=$2 y=$3 w=$4 h=$5 width=$6 poster=$7 start=${8:-0} dur=${9:-}
     local take="$out/takes/$name.mov" frames="$out/frames/$name"
@@ -106,8 +106,9 @@ encode() { # name x y w h width poster-second [start] [duration]
     local crop="crop=$(( int(w * scale) )):$(( int(h * scale) )):$(( int(x * scale) )):$(( int(y * scale) ))"
     local range=(-ss "$start"); [[ -n "$dur" ]] && range+=(-t "$dur")
     rm -rf "$frames"; mkdir -p "$frames"
-    ffmpeg -loglevel error "${range[@]}" -i "$take" -vf "$crop,fps=12,scale=$width:-2:flags=lanczos" "$frames/f%04d.png"
-    gifski --quiet --fps 12 --width "$width" --quality 90 -o "$media/$name.gif" "$frames"/f*.png
+    # The GIF has twice the pixels of its width in the README, so it stays sharp on Retina screens.
+    ffmpeg -loglevel error "${range[@]}" -i "$take" -vf "$crop,fps=12,scale=$((width * 2)):-2:flags=lanczos" "$frames/f%04d.png"
+    gifski --quiet --fps 12 --width $((width * 2)) --quality 95 -o "$media/$name.gif" "$frames"/f*.png
     ffmpeg -loglevel error -y "${range[@]}" -i "$take" -vf "$crop,scale=$((width * 2)):-2:flags=lanczos,fps=30" \
         -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart -an "$media/$name.mp4"
     ffmpeg -loglevel error -y -ss "$poster" -i "$take" -vf "$crop,scale=$((width * 2)):-2:flags=lanczos" -frames:v 1 \
