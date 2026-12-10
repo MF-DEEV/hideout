@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "${0:A:h:h}"
 
-xcrun swift-format lint --strict --recursive Ghost GhostTests
+xcrun swift-format lint --strict --recursive Hideout HideoutTests
 xcodegen generate --quiet
-xcodebuild -project Ghost.xcodeproj -scheme Ghost -configuration Debug \
+xcodebuild -project Hideout.xcodeproj -scheme Hideout -configuration Debug \
     -derivedDataPath build/DerivedData -destination 'platform=macOS,arch=arm64' \
     test -quiet
 echo "check.sh: all good"

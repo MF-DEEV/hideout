@@ -1,8 +1,8 @@
 #!/usr/bin/env -S python3 -I
-"""Write Ghost's two Focus shortcuts and sign them for import.
+"""Write Hideout's two Focus shortcuts and sign them for import.
 
 Usage: scripts/make-focus-shortcuts.py <out-dir>
-Writes "Ghost Focus On.shortcut" and "Ghost Focus Off.shortcut" to <out-dir>.
+Writes "Hideout Focus On.shortcut" and "Hideout Focus Off.shortcut" to <out-dir>.
 Each holds one "Set Focus" action for Do Not Disturb. `shortcuts sign --mode anyone`
 makes them importable with one click. The signed files are build output, not committed.
 """
@@ -39,7 +39,7 @@ def main() -> None:
     out = pathlib.Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        for name, turn_on in (("Ghost Focus On", True), ("Ghost Focus Off", False)):
+        for name, turn_on in (("Hideout Focus On", True), ("Hideout Focus Off", False)):
             unsigned = pathlib.Path(tmp) / f"{name}.shortcut"
             with open(unsigned, "wb") as f:
                 plistlib.dump(workflow(turn_on), f, fmt=plistlib.FMT_BINARY)

@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Builds Ghost.app, adds the Focus shortcuts and signs it with "Ghost Local Signing".
+# Builds Hideout.app, adds the Focus shortcuts and signs it with "Ghost Local Signing".
 # Usage: scripts/build.sh [--debug] [--install] [--adhoc]
-#   --debug    Debug configuration (enables the -GhostAllowCapture launch argument)
-#   --install  quit the running Ghost, copy the app to /Applications and open it
+#   --debug    Debug configuration (enables the -HideoutAllowCapture launch argument)
+#   --install  quit the running Hideout, copy the app to /Applications and open it
 #   --adhoc    sign ad hoc instead; grants won't survive the next build
 set -euo pipefail
 
@@ -28,11 +28,11 @@ if (( ! adhoc )); then
 fi
 
 xcodegen generate --quiet
-xcodebuild -project Ghost.xcodeproj -scheme Ghost -configuration "$configuration" \
+xcodebuild -project Hideout.xcodeproj -scheme Hideout -configuration "$configuration" \
     -derivedDataPath build/DerivedData -destination 'platform=macOS,arch=arm64' \
     CODE_SIGNING_ALLOWED=NO build -quiet
 
-app="build/DerivedData/Build/Products/$configuration/Ghost.app"
+app="build/DerivedData/Build/Products/$configuration/Hideout.app"
 mkdir -p build/shortcuts
 scripts/make-focus-shortcuts.py build/shortcuts >/dev/null
 mkdir -p "$app/Contents/Resources/Shortcuts"
@@ -51,12 +51,15 @@ echo "Built $app ($configuration)"
 if (( install )); then
     osascript -e 'tell application id "io.github.mf-deev.ghost" to quit' 2>/dev/null || true
     for _ in {1..20}; do
-        pgrep -xq Ghost || break
+        pgrep -xq Hideout || break
         sleep 0.25
     done
+    pkill -x Hideout 2>/dev/null || true
+    # The app was called Ghost before 2026-12-10; same bundle ID, so drop the old copy.
+    osascript -e 'tell application "/Applications/Ghost.app" to quit' 2>/dev/null || true
     pkill -x Ghost 2>/dev/null || true
-    rm -rf /Applications/Ghost.app
-    ditto "$app" /Applications/Ghost.app
-    open /Applications/Ghost.app
-    echo "Installed /Applications/Ghost.app"
+    rm -rf /Applications/Ghost.app /Applications/Hideout.app
+    ditto "$app" /Applications/Hideout.app
+    open /Applications/Hideout.app
+    echo "Installed /Applications/Hideout.app"
 fi
