@@ -82,7 +82,11 @@ private struct RuleRow: View {
                     })
             ) {
                 Text(rule.name)
-                Text(rule.action == .hideApp ? "Hide the app" : "Minimize private and bank windows")
+                if NSWorkspace.shared.urlForApplication(withBundleIdentifier: rule.bundleID) == nil {
+                    Text("Not installed")
+                } else {
+                    Text(rule.action == .hideApp ? "Hide the app" : "Minimize private and bank windows")
+                }
             }
             Button {
                 curtain.updateSettings { $0.rules.removeAll { $0.id == rule.id } }

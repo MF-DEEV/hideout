@@ -31,12 +31,11 @@ final class CurtainController {
         store.save(settings)
     }
 
-    /// How many apps the button would hide right now (windows aren't counted: finding them
-    /// needs Accessibility calls, which are too slow for a menu).
+    /// How many whole apps the button would hide right now. Windows aren't counted: finding
+    /// them needs Accessibility calls, too slow for a menu, and most browsers have none to hide.
     func hideableAppCount(protecting protectedPIDs: Set<Int32>) -> Int {
-        let plan = CurtainPlan.make(
-            rules: settings.rules, running: runningApps(), protectedPIDs: protect(protectedPIDs))
-        return plan.appsToHide.count + Set(plan.appsToSearch.map(\.app.pid)).count
+        CurtainPlan.make(rules: settings.rules, running: runningApps(), protectedPIDs: protect(protectedPIDs))
+            .appsToHide.count
     }
 
     /// Hides the apps and minimizes the windows the rules name. Returns how many things it hid.
