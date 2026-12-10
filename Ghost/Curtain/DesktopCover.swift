@@ -8,14 +8,17 @@ import os
 @MainActor
 final class DesktopCover {
     private var windows: [NSWindow] = []
+    /// Bumped by `hide()`, so a capture that finishes after it doesn't put the cover up.
+    private var generation = 0
     private let logger = Logger(subsystem: "io.github.mf-deev.ghost", category: "Curtain")
 
     var isShown: Bool { !windows.isEmpty }
 
     func show() async {
         guard windows.isEmpty else { return }
+        let myGeneration = generation
         let wallpapers = await Self.captureWallpapers()
-        guard windows.isEmpty else { return }
+        guard windows.isEmpty, generation == myGeneration else { return }
         for screen in NSScreen.screens {
             let window = CoverWindow(
                 contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -42,6 +45,7 @@ final class DesktopCover {
     }
 
     func hide() {
+        generation += 1
         windows.forEach { $0.orderOut(nil) }
         windows.removeAll()
     }

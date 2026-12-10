@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import os
@@ -27,6 +28,8 @@ final class SharingMonitor {
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var polling = false
     @ObservationIgnored private var recoveryDeadline: Date?
+    /// Apps in front when manual mode was turned on. Protected from Curtain in manual mode.
+    @ObservationIgnored private var manualFrontPIDs: Set<Int32> = []
     @ObservationIgnored private let logger = Logger(subsystem: "io.github.mf-deev.ghost", category: "Detection")
 
     init(
@@ -97,13 +100,25 @@ final class SharingMonitor {
 
     /// "Go Ghost": manual mode on or off.
     func setManual(_ on: Bool) async {
+        if on, let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+            front != ProcessInfo.processInfo.processIdentifier
+        {
+            manualFrontPIDs.insert(front)
+        }
         if let transition = session.setManual(on, at: Date()) { await handle(transition) }
     }
 
     /// "Hide private apps": hides what the Curtain rules name, never the sharing apps.
     func drawCurtain() async {
         guard session.isSharing, let curtain, !curtain.isDrawn else { return }
-        await curtain.draw(protecting: sharingPIDs.union(lastObservation.sharingPIDs))
+        var protected = sharingPIDs.union(lastObservation.sharingPIDs)
+        if session.sources.isEmpty {
+            // Manual mode: Ghost can't see which app shares (a WhatsApp or Signal call, say).
+            // Protect the app that was in front when Go Ghost was pressed and the one in front now.
+            protected.formUnion(manualFrontPIDs)
+            if let front = NSWorkspace.shared.frontmostApplication?.processIdentifier { protected.insert(front) }
+        }
+        await curtain.draw(protecting: protected)
     }
 
     /// The user ends the share by hand (menu or shortcut).
@@ -128,6 +143,7 @@ final class SharingMonitor {
         case .ended:
             logger.info("Sharing ended")
             sharingPIDs = []
+            manualFrontPIDs = []
             curtain?.restore()
             await quiet.sharingEnded()
         }

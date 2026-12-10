@@ -40,13 +40,32 @@ struct CurtainPlan: Equatable, Sendable {
 /// Finds the window server's number for an Accessibility window by comparing frames,
 /// since there's no public API that links the two.
 enum WindowIdentity {
+    /// The first window of `pid` with this frame that isn't in `claimed`. Two windows can share a
+    /// frame (two zoomed browser windows), so callers claim each number they use.
     static func number(
-        forFrame frame: CGRect, pid: Int32, in windows: [WindowInfo], tolerance: Double = 1
+        forFrame frame: CGRect, pid: Int32, in windows: [WindowInfo], excluding claimed: Set<Int> = [],
+        tolerance: Double = 1
     ) -> Int? {
         windows.first { window in
-            window.ownerPID == pid && window.layer == 0
-                && abs(window.x - frame.origin.x) <= tolerance && abs(window.y - frame.origin.y) <= tolerance
-                && abs(window.width - frame.width) <= tolerance && abs(window.height - frame.height) <= tolerance
+            window.ownerPID == pid && window.layer == 0 && !claimed.contains(window.number)
+                && sameFrame(window, frame, tolerance: tolerance)
         }?.number
+    }
+
+    static func sameFrame(_ window: WindowInfo, _ frame: CGRect, tolerance: Double = 1) -> Bool {
+        abs(window.x - frame.origin.x) <= tolerance && abs(window.y - frame.origin.y) <= tolerance
+            && abs(window.width - frame.width) <= tolerance && abs(window.height - frame.height) <= tolerance
+    }
+
+    static func sameFrame(_ a: CGRect, _ b: CGRect, tolerance: Double = 1) -> Bool {
+        abs(a.minX - b.minX) <= tolerance && abs(a.minY - b.minY) <= tolerance
+            && abs(a.width - b.width) <= tolerance && abs(a.height - b.height) <= tolerance
+    }
+
+    /// After a crash only the journal is left. Restore a minimized window only when exactly one
+    /// minimized window of the app has the recorded frame; otherwise it could be the user's own.
+    static func uniqueMatch(for frame: CGRect, among minimizedFrames: [CGRect]) -> Int? {
+        let matches = minimizedFrames.indices.filter { sameFrame(minimizedFrames[$0], frame) }
+        return matches.count == 1 ? matches[0] : nil
     }
 }

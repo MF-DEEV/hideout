@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import os
 
@@ -20,6 +21,16 @@ struct RestoreJournal: Codable, Equatable, Sendable {
         var pid: Int32
         /// The window's number from the window server.
         var windowNumber: Int
+        /// The app's bundle ID, so a reused PID after a reboot can't match.
+        var bundleID: String?
+        /// The window's frame when Ghost minimized it. After a crash, Ghost restores only a
+        /// minimized window with exactly this frame, and only if no other one has it.
+        var x: Double = 0
+        var y: Double = 0
+        var width: Double = 0
+        var height: Double = 0
+
+        var frame: CGRect { CGRect(x: x, y: y, width: width, height: height) }
     }
 
     var isEmpty: Bool { !focusTurnedOn && hiddenApps.isEmpty && minimizedWindows.isEmpty }

@@ -7,15 +7,18 @@ import os
 @Observable
 @MainActor
 final class CurtainController {
+    /// True from the moment the user asks to hide until everything is restored.
     private(set) var isDrawn = false
     private(set) var settings: CurtainSettings
 
     @ObservationIgnored private let journal: JournalBox
     @ObservationIgnored private let store: CurtainStore
     @ObservationIgnored private let cover = DesktopCover()
-    /// Elements of the windows minimized this session. A crash loses them; the journal's
-    /// window numbers are the fallback.
-    @ObservationIgnored private var minimized: [RestoreJournal.MinimizedWindow: AXWindow] = [:]
+    /// Windows minimized this session, with their elements. A crash loses these; the journal's
+    /// frames are the fallback.
+    @ObservationIgnored private var minimized: [(entry: RestoreJournal.MinimizedWindow, window: AXWindow)] = []
+    /// Bumped by every restore. A draw that sees it change while it waits gives up.
+    @ObservationIgnored private var generation = 0
     @ObservationIgnored private let logger = Logger(subsystem: "io.github.mf-deev.ghost", category: "Curtain")
 
     init(journal: JournalBox, store: CurtainStore = CurtainStore()) {
@@ -41,6 +44,9 @@ final class CurtainController {
     /// Hides the apps and minimizes the windows the rules name. Returns how many things it hid.
     @discardableResult
     func draw(protecting protectedPIDs: Set<Int32>) async -> Int {
+        guard !isDrawn else { return 0 }
+        isDrawn = true
+        let myGeneration = generation
         let plan = CurtainPlan.make(
             rules: settings.rules, running: runningApps(), protectedPIDs: protect(protectedPIDs))
         var count = 0
@@ -49,21 +55,26 @@ final class CurtainController {
             guard let running = NSRunningApplication(processIdentifier: app.pid) else { continue }
             let entry = RestoreJournal.HiddenApp(bundleID: app.bundleID, pid: app.pid)
             journal.update { $0.hiddenApps.append(entry) }
-            _ = running.hide()  // Returns false even when it works (M0); isHidden is checked below.
+            _ = running.hide()  // Returns false even when it works (M0).
             count += 1
         }
 
         if !plan.appsToSearch.isEmpty, AXIsProcessTrusted() {
             let windows = WindowList.snapshot()
+            var claimed: Set<Int> = []
             for (app, rule) in plan.appsToSearch {
                 for window in AXWindow.windows(of: app.pid) where !window.isMinimized && !window.isFullScreen {
                     guard rule.matchesTitle(window.title), let frame = window.frame,
-                        let number = WindowIdentity.number(forFrame: frame, pid: app.pid, in: windows)
+                        let number = WindowIdentity.number(
+                            forFrame: frame, pid: app.pid, in: windows, excluding: claimed)
                     else { continue }
-                    let entry = RestoreJournal.MinimizedWindow(pid: app.pid, windowNumber: number)
+                    claimed.insert(number)
+                    let entry = RestoreJournal.MinimizedWindow(
+                        pid: app.pid, windowNumber: number, bundleID: app.bundleID, x: frame.minX, y: frame.minY,
+                        width: frame.width, height: frame.height)
                     journal.update { $0.minimizedWindows.append(entry) }
                     if window.setMinimized(true) {
-                        minimized[entry] = window
+                        minimized.append((entry, window))
                         count += 1
                     } else {
                         journal.update { $0.minimizedWindows.removeAll { $0 == entry } }
@@ -74,50 +85,50 @@ final class CurtainController {
 
         if settings.coverDesktop {
             await cover.show()
+            if generation != myGeneration {
+                // Restored while the wallpaper was being captured.
+                cover.hide()
+                return count
+            }
         }
-        isDrawn = true
         logger.info("Hid \(count) apps and windows")
-
-        // hide() works a moment later. Drop journal entries for apps that didn't hide,
-        // so a later restore can't unhide something the user hid themselves.
-        try? await Task.sleep(for: .milliseconds(800))
-        let stillVisible = journal.value.hiddenApps.filter { entry in
-            NSRunningApplication(processIdentifier: entry.pid).map { !$0.isHidden } ?? true
-        }
-        if !stillVisible.isEmpty {
-            logger.error("\(stillVisible.count) apps didn't hide")
-            journal.update { $0.hiddenApps.removeAll { stillVisible.contains($0) } }
-        }
         return count
     }
 
     /// Puts back everything in the journal: apps Ghost hid and windows it minimized.
     /// Also used on launch after a crash, when only the journal is left.
     func restore() {
+        generation += 1
+        cover.hide()
         let entries = journal.value
+        var pending: [NSRunningApplication] = []
         for entry in entries.hiddenApps {
-            guard let app = NSRunningApplication(processIdentifier: entry.pid), app.bundleIdentifier == entry.bundleID,
-                app.isHidden
+            guard let app = NSRunningApplication(processIdentifier: entry.pid), app.bundleIdentifier == entry.bundleID
             else { continue }
-            _ = app.unhide()
-        }
-        if !entries.minimizedWindows.isEmpty {
-            let windows = WindowList.snapshot()
-            for entry in entries.minimizedWindows {
-                if let element = minimized[entry] {
-                    element.setMinimized(false)
-                    continue
-                }
-                for window in AXWindow.windows(of: entry.pid) where window.isMinimized {
-                    guard let frame = window.frame,
-                        WindowIdentity.number(forFrame: frame, pid: entry.pid, in: windows) == entry.windowNumber
-                    else { continue }
-                    window.setMinimized(false)
-                }
+            if app.isHidden {
+                _ = app.unhide()
+            } else {
+                pending.append(app)
             }
         }
+        if !pending.isEmpty {
+            // A hide asked for a moment ago may not have landed yet. Undo it once it does.
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                for app in pending where app.isHidden { _ = app.unhide() }
+            }
+        }
+
+        var restoredInSession: Set<RestoreJournal.MinimizedWindow> = []
+        for (entry, window) in minimized where window.isMinimized {
+            window.setMinimized(false)
+            restoredInSession.insert(entry)
+        }
+        for entry in entries.minimizedWindows where !restoredInSession.contains(entry) {
+            restoreFromJournal(entry)
+        }
+
         minimized.removeAll()
-        cover.hide()
         journal.update {
             $0.hiddenApps.removeAll()
             $0.minimizedWindows.removeAll()
@@ -126,6 +137,21 @@ final class CurtainController {
             logger.info("Restored apps and windows")
         }
         isDrawn = false
+    }
+
+    /// After a crash: un-minimize the one minimized window of that app with the recorded frame.
+    private func restoreFromJournal(_ entry: RestoreJournal.MinimizedWindow) {
+        guard minimized.allSatisfy({ $0.entry != entry }) else { return }
+        guard let app = NSRunningApplication(processIdentifier: entry.pid),
+            entry.bundleID == nil || app.bundleIdentifier == entry.bundleID
+        else { return }
+        let candidates = AXWindow.windows(of: entry.pid).filter(\.isMinimized)
+        let frames = candidates.map { $0.frame ?? .null }
+        guard let index = WindowIdentity.uniqueMatch(for: entry.frame, among: frames) else {
+            logger.error("Couldn't tell which minimized window to restore, leaving them")
+            return
+        }
+        candidates[index].setMinimized(false)
     }
 
     private func protect(_ pids: Set<Int32>) -> Set<Int32> {
