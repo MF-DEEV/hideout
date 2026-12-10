@@ -3,7 +3,6 @@ import React from "react";
 import {
   AbsoluteFill,
   Easing,
-  Img,
   interpolate,
   Sequence,
   spring,
@@ -11,6 +10,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { logo } from "./logo";
 
 // Two takes of the same script (scripts/demos/record.sh, scene pov):
 // you.mp4  - the presenter's screen, Hideout's own windows included.
@@ -516,6 +516,63 @@ const SplitScene: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
+// Each outline of the word draws itself while the ghost glides in from the left.
+const Logo: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const draw = interpolate(frame, [4, 34], [1, 0], {
+    easing: ease,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const glide = spring({ frame, fps, config: { damping: 16, stiffness: 90 } });
+  const eyes = interpolate(frame, [26, 32], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const [word, ...ghost] = logo.strokes;
+  const width = 1100;
+  const line = {
+    fill: "none",
+    stroke: ink,
+    strokeWidth: logo.stroke * 1.4,
+    strokeLinejoin: "round" as const,
+    strokeLinecap: "round" as const,
+  };
+  return (
+    <svg
+      viewBox={logo.viewBox}
+      width={width}
+      height={(width * logo.height) / logo.width}
+      style={{ overflow: "visible" }}
+    >
+      {word.split(/(?=M)/).map((d) => (
+        <path
+          key={d}
+          d={d}
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={draw}
+          {...line}
+        />
+      ))}
+      <g
+        transform={`translate(${(1 - glide) * -140} 0)`}
+        opacity={interpolate(frame, [0, 8], [0, 1], {
+          extrapolateRight: "clamp",
+        })}
+      >
+        {ghost.map((d) => (
+          <path key={d} d={d} {...line} />
+        ))}
+        {logo.dots.map((d) => (
+          <path key={d} d={d} fill={ink} opacity={eyes} />
+        ))}
+      </g>
+    </svg>
+  );
+};
+
 const EndCard: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -532,12 +589,7 @@ const EndCard: React.FC = () => {
         transform: `translateY(${(1 - rise) * 24}px)`,
       }}
     >
-      <Img src={staticFile("icon.png")} style={{ width: 170, height: 170 }} />
-      <div
-        style={{ fontSize: 92, fontWeight: 700, letterSpacing: -2, color: ink }}
-      >
-        Hideout
-      </div>
+      <Logo />
       <div style={{ fontSize: 40, fontWeight: 600, color: ink }}>
         Share your screen, not the rest of your Mac.
       </div>
