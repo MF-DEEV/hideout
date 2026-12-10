@@ -1,0 +1,172 @@
+#!/usr/bin/env -S python3 -I
+"""Turn a raw windowdump JSONL file into a fixture that is safe to commit.
+
+Usage: scripts/scrub <raw.jsonl> <fixture.jsonl> [--every N]
+
+What it does:
+- Window titles that are not known share indicators or system item names become "<redacted>".
+- Inside indicator titles, origins that are not well-known call services become "<origin>".
+- Apps unrelated to sharing get anonymized owners ("App 1", "App 2", ...) and no bundle id.
+- Processes unrelated to sharing are dropped. Home paths become "~".
+- --every N keeps every Nth snapshot plus every snapshot where something changed.
+At the end it checks the output for the user name and home path and fails if it finds any.
+"""
+
+import getpass
+import json
+import os
+import re
+import sys
+
+# Owners whose window titles and processes matter for detection. Titles are still
+# redacted unless they match KEEP_TITLE below.
+RELATED_OWNERS = {
+    "Google Chrome", "Safari", "Microsoft Edge", "Brave Browser", "Arc", "Firefox", "Chromium",
+    "zoom.us", "Microsoft Teams", "Discord", "FaceTime", "QuickTime Player", "Slack", "Webex",
+    "Loom", "OBS", "OBS Studio", "Control Centre", "Window Server", "screencapture", "Screenshot",
+    "screencaptureui", "UserNotificationCenter", "Dock", "Notification Centre", "Ghost",
+}
+
+# Processes kept in fixtures (matched against the name and the path).
+RELATED_PROCESS = re.compile(
+    r"(zoom|cpthost|caphost|aomhost|teams|msteams|discord|chrome|safari|webkit|quicktime|"
+    r"screencapture|screencaptureui|controlcenter|replayd|facetime|avconference|slack|webex|loom|obs|"
+    r"VTEncoderXPCService|ScreenCaptureKit|WindowServer)",
+    re.IGNORECASE,
+)
+
+# A process inside an app bundle is kept only if the outermost bundle is one of these
+# (Electron apps ship their own chrome_crashpad_handler, for example).
+RELATED_BUNDLES = {
+    "Google Chrome.app", "Safari.app", "zoom.us.app", "Microsoft Teams.app", "Discord.app",
+    "QuickTime Player.app", "FaceTime.app", "Slack.app", "Webex.app", "Loom.app", "OBS.app",
+    "Arc.app", "Brave Browser.app", "Microsoft Edge.app", "Firefox.app", "Ghost.app",
+}
+
+
+def related_process(p) -> bool:
+    path = p.get("path") or ""
+    if not path.startswith(("/System/", "/usr/", "/Library/Apple/")):
+        m = re.search(r"/([^/]+\.app)/", path)
+        if not m or m.group(1) not in RELATED_BUNDLES:
+            return False
+    return bool(RELATED_PROCESS.search(f"{p.get('name', '')} {path} {p.get('bundleID') or ''}"))
+
+KNOWN_ORIGINS = {
+    "meet.google.com", "teams.microsoft.com", "teams.live.com", "app.zoom.us", "zoom.us",
+    "discord.com", "app.slack.com", "127.0.0.1", "localhost",
+}
+
+# Titles kept as they are (system item names and indicator texts). Groups named
+# "origin" are replaced unless the origin is in KNOWN_ORIGINS.
+KEEP_TITLE = [
+    re.compile(r"^(?P<origin>.+) is sharing (your screen|a window)\.$"),
+    re.compile(r"^Sharing this tab to (?P<origin>.+)$"),
+    re.compile(r"^Choose what to share with (?P<origin>.+)$"),
+    re.compile(r"^Allow (?P<origin>.+) to (see this tab|share your screen)\?$"),
+    re.compile(r"^(AudioVideoModule|SharedContentPicker\w*|WindowHighlightOverlay|Item-\d+|BentoBox-\d+|"
+               r"WiFi|Battery|Clock|NowPlaying|FocusModes|ScreenMirroring|Display|Sound|"
+               r"StatusIndicator|Cursor|System Status Item Clone|Menubar|Dock|Desktop|Wallpaper.*|"
+               r"tracking|Open)$"),
+    # Call app windows, filled in as experiment 1 finds them.
+    re.compile(r"^(Zoom|Zoom Meeting|Zoom Workplace|zoom share toolbar window|zoom floating video window|"
+               r"zoom share statusbar window|Screen sharing meeting controls|Meeting Controls|"
+               r"Sharing control bar|Microsoft Teams|Discord|Screen Recording)$"),
+]
+
+UNSAFE_OWNER_FOR_KEPT_TITLE = {"Google Chrome", "Safari", "Microsoft Edge", "Brave Browser", "Arc", "Firefox", "Chromium"}
+
+
+def scrub_origin(origin: str) -> str:
+    host = re.sub(r"^https?://", "", origin).split("/")[0].split(":")[0]
+    return origin if host in KNOWN_ORIGINS else "<origin>"
+
+
+def scrub_title(owner: str, title):
+    if not title:
+        return title
+    for pattern in KEEP_TITLE:
+        m = pattern.match(title)
+        if not m:
+            continue
+        if "origin" in pattern.groupindex:
+            start, end = m.span("origin")
+            return title[:start] + scrub_origin(m.group("origin")) + title[end:]
+        # Browser tab titles could match the generic call-app names by accident; keep those only
+        # when they are exactly a known item name.
+        if owner in UNSAFE_OWNER_FOR_KEPT_TITLE and pattern is KEEP_TITLE[-1]:
+            return "<redacted>"
+        return title
+    return "<redacted>"
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    every = 1
+    if "--every" in args:
+        i = args.index("--every")
+        every = int(args[i + 1])
+        del args[i : i + 2]
+    if len(args) != 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    src, dst = args
+    home = os.path.expanduser("~")
+    user = getpass.getuser()
+    owner_alias: dict[str, str] = {}
+
+    def alias(owner: str) -> str:
+        if owner in RELATED_OWNERS:
+            return owner
+        if owner not in owner_alias:
+            owner_alias[owner] = f"App {len(owner_alias) + 1}"
+        return owner_alias[owner]
+
+    def clean_path(p):
+        if not p:
+            return p
+        return p.replace(home, "~").replace(user, "<user>")
+
+    out_lines = []
+    prev_key = None
+    with open(src) as f:
+        for index, line in enumerate(f):
+            snap = json.loads(line)
+            windows = []
+            for w in snap["windows"]:
+                owner = w["ownerName"]
+                related = owner in RELATED_OWNERS
+                w = dict(w)
+                w["ownerName"] = alias(owner)
+                if not related:
+                    w["bundleID"] = None
+                w["name"] = scrub_title(owner, w.get("name")) if related else ("<redacted>" if w.get("name") else w.get("name"))
+                windows.append(w)
+            processes = []
+            for p in snap["processes"]:
+                if related_process(p):
+                    p = dict(p)
+                    p["path"] = clean_path(p.get("path"))
+                    p["name"] = clean_path(p.get("name"))
+                    processes.append(p)
+            snap["windows"] = windows
+            snap["processes"] = processes
+            key = json.dumps([[w["ownerName"], w["name"], w["layer"], w["onScreen"]] for w in windows]
+                             + [[p["name"]] for p in processes])
+            if index % every == 0 or key != prev_key:
+                out_lines.append(json.dumps(snap, sort_keys=True))
+            prev_key = key
+
+    text = "\n".join(out_lines) + "\n"
+    leaks = [s for s in (home, user) if s and s in text]
+    if leaks:
+        print(f"refusing to write {dst}: output still contains {leaks}", file=sys.stderr)
+        return 1
+    with open(dst, "w") as f:
+        f.write(text)
+    print(f"{dst}: {len(out_lines)} snapshots, {len(owner_alias)} anonymized apps")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
