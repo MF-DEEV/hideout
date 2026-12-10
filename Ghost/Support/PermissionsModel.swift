@@ -10,6 +10,9 @@ final class PermissionsModel {
     private(set) var focusShortcuts: PermissionStatus = .unknown
     private(set) var missingShortcuts: [String] = FocusShortcuts.names
 
+    /// True while Ghost quits to restart, so closing windows doesn't count as the user's choice.
+    private(set) var isRelaunching = false
+
     private var watchers = 0
     private var timer: Timer?
     private var ticks = 0
@@ -95,6 +98,7 @@ final class PermissionsModel {
 
     /// Starts a fresh copy of Ghost and quits this one. Screen Recording only applies after a restart.
     func relaunch() {
+        isRelaunching = true
         let path = Bundle.main.bundlePath
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")

@@ -51,7 +51,11 @@ struct OnboardingView: View {
         }
         .onDisappear {
             state.permissions.endWatching()
-            state.finishedOnboarding = true
+            // Closing the window counts as "later", but a restart for Screen Recording
+            // should bring setup back.
+            if !state.permissions.isRelaunching {
+                state.finishedOnboarding = true
+            }
         }
     }
 
