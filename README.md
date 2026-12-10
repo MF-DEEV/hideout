@@ -1,6 +1,9 @@
-<p align="center"><img src="docs/media/icon.png" width="128" alt="Hideout icon"></p>
-
-# Hideout
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-white.svg">
+    <img src="docs/media/logo-black.svg" width="600" alt="Hideout">
+  </picture>
+</h1>
 
 Hideout is a macOS menu bar app for people who share their screen. When you start presenting, it turns on Do Not Disturb. One shortcut hides the apps you'd rather nobody saw, and Hideout warns you if something private comes to the front while you share. When you stop, everything comes back.
 

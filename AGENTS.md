@@ -15,6 +15,7 @@ Hideout (called Ghost until 2026-12-10) is a native macOS menu bar app that gets
 - 2026-12-10: renamed Ghost → Hideout (Dawid's pick). The bundle ID `io.github.mf-deev.ghost`, the signing identity "Ghost Local Signing" and its `ghost-signing` keychain keep the old name on purpose: changing them drops the users' grants. The Focus shortcuts are now "Hideout Focus On/Off".
 - 2026-12-10: README rewritten per feature with GIFs recorded from the real app by `scripts/demos/record.sh` (see `docs/media/README.md`). Recording found that desktop widgets sat above the desktop cover; fixed (`desktopIconWindow + 3`).
 - 2026-12-10: The README opens with a two-view film (your screen, then what the call gets), cut in Remotion from two real takes: `record.sh pov`, then `scripts/demos/film/render.sh`. Replaced the old hero GIF.
+- 2026-12-10: logo on `feat/logo`: an outlined HIDEOUT wordmark with sagging letter bottoms and a leaning ghost in a fedora (Dawid's pick from a set of variants). `docs/media/logo-white.svg` and `logo-black.svg` (the README picks one by color scheme); the film's end card draws it from `scripts/demos/film/src/logo.ts`, which holds the same paths.
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 
 Read these before starting:
