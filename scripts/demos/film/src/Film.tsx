@@ -97,8 +97,10 @@ const Footage: React.FC<{
   );
 };
 
-const fadeInOut = (frame: number, dur: number, edge = 8) =>
-  interpolate(frame, [0, edge, dur - edge, dur], [0, 1, 1, 0], {
+// Fades in, then cuts. A fade out leaves faint ghosts of the old text in the GIF, where
+// colours close to the background count as unchanged.
+const fadeInOut = (frame: number, _dur: number, edge = 8) =>
+  interpolate(frame, [0, Math.min(edge, 6)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
