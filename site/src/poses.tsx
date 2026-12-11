@@ -72,6 +72,18 @@ function Page() {
               </figcaption>
             </figure>
           ))}
+          <figure className="m-0">
+            <div className="relative aspect-[4/3] rounded-[28px] border-[length:var(--line)] border-paper/15">
+              <Ghost
+                pose="lean"
+                className="hat-up absolute inset-6 h-[calc(100%-3rem)] w-[calc(100%-3rem)]"
+              />
+            </div>
+            <figcaption className="mt-4">
+              <span className="font-display text-xl">lean, hat tipped</span>
+              <p className="mt-1 text-mute">What hovering the hero ghost does.</p>
+            </figcaption>
+          </figure>
         </div>
       </section>
 

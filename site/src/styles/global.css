@@ -130,12 +130,13 @@ body {
 
 /* The fedora tips when you point at the ghost. */
 .g-hat-tip {
-  transform-box: view-box;
-  transform-origin: -60px -86px;
+  transform-box: fill-box;
+  transform-origin: 70% 90%;
   transition: transform 0.45s var(--ease-cartoon);
 }
-.ghost:hover .g-hat-tip {
-  transform: rotate(-14deg) translate(4px, -10px);
+.ghost:hover .g-hat-tip,
+.hat-up .g-hat-tip {
+  transform: translateY(-20px) rotate(-12deg);
 }
 
 /* Line boil, stepped by useBoil(). */
@@ -315,4 +316,20 @@ body {
 }
 .tv-button:active {
   scale: 0.9;
+}
+
+/* A ghost and its arms as one outline (see Union in ghost/parts.tsx):
+   strokes twice as wide go under the fills, so only the outer half shows. */
+.g-sil-stroke {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
+.g-sil-fill {
+  fill: var(--color-ink);
+  stroke: none;
+}
+.g-small .g-sil-stroke {
+  stroke-width: 17;
 }

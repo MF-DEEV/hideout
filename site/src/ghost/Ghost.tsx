@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useId, useRef, type CSSProperties } from "react";
 
 import { useLook } from "./look.ts";
-import { Body, EYES, Eyes, FACE, Hat, LogoGhost, MotionTube, Tube } from "./parts.tsx";
+import { Bar, Eyes, FACE, flap, Hat, LogoGhost, Shape, Union } from "./parts.tsx";
 
 export const POSES = [
   "lean",
@@ -24,12 +24,12 @@ const VIEW: Record<Pose, string> = {
   lean: "-262 -162 256 206",
   peek: "-270 -166 300 132",
   detective: "-262 -162 322 206",
-  curtain: "-262 -168 470 212",
+  curtain: "-262 -168 456 212",
   alarm: "-262 -205 262 249",
   sleep: "-262 -200 300 244",
   shh: "-262 -162 256 206",
   notch: "-330 -122 460 172",
-  wave: "-262 -162 300 206",
+  wave: "-272 -162 266 206",
 };
 
 /** A stable pseudo-random number in [0, 1) from a string, so renders stay pure. */
@@ -168,25 +168,30 @@ function Peek({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
 
 /** Holds a magnifying glass out in front and sweeps it. */
 function Detective({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
-  const lens = { x: 44, y: -58, r: 22 };
+  const lens = { x: 40, y: -60, r: 22 };
+  const sweep = {
+    style: { originX: "-66px", originY: "-40px", transformBox: "view-box" as const },
+    animate: moving ? { rotate: [-5, 6, -5] } : undefined,
+    transition: { duration: 2.6, repeat: Infinity, ease: "easeInOut" as const },
+  };
   return (
     <motion.g {...float(moving, 3, 3.6)}>
       <LogoGhost
         eyes={eyes}
-        front={
-          <motion.g
-            style={{ originX: "-70px", originY: "-38px", transformBox: "view-box" }}
-            animate={moving ? { rotate: [-5, 6, -5] } : undefined}
-            transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Tube d="M-2,-38 L22,-48" width={8} />
+        behind={
+          <motion.g {...sweep}>
+            <Bar d="M-10,-44 L20,-54" width={8} />
             <circle cx={lens.x} cy={lens.y} r={lens.r} className="g-shape g-thick" />
             <circle cx={lens.x} cy={lens.y} r={lens.r - 7} className="g-line" />
             <path
               d={`M${lens.x - 9},${lens.y - 4} A10,10 0 0 1 ${lens.x - 2},${lens.y - 11}`}
               className="g-line g-thin"
             />
-            <Tube d="M-74,-36 C-54,-28 -28,-28 -6,-38" width={10} />
+          </motion.g>
+        }
+        limbs={
+          <motion.g {...sweep}>
+            <Shape d={flap([-94, -24], [-8, -44], 30, 17, -4)} />
           </motion.g>
         }
       />
@@ -196,7 +201,7 @@ function Detective({ moving, eyes }: { moving: boolean; eyes: React.ReactNode })
 
 /** Pulls a blind down over an app window. */
 function Curtain({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
-  const win = { x: 22, y: -152, w: 170, h: 172 };
+  const win = { x: 14, y: -152, w: 168, h: 172 };
   const top = win.y + 24;
   const bottom = win.y + win.h - 8;
   const slats = [];
@@ -205,8 +210,9 @@ function Curtain({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
     ? { duration: 4.2, repeat: Infinity, repeatDelay: 0.6, times: [0, 0.18, 0.62, 0.84, 1] }
     : undefined;
   const drop = moving ? [0.06, 0.06, 1, 1, 0.06] : 1;
-  const pullY = moving ? [-70, -70, -14, -14, -70] : -14;
-  const hem = `M${win.x + 6},${bottom} c12,7 22,7 32,0 c10,-6 20,-6 30,0 c10,6 22,6 32,0 c10,-7 20,-7 30,0 c10,6 22,6 34,0`;
+  const pullY = moving ? [-66, -66, -18, -18, -66] : -18;
+  const hem = `M${win.x + 6},${bottom} c12,7 22,7 32,0 c10,-6 20,-6 30,0 c10,6 22,6 32,0 c10,-7 20,-7 30,0 c10,6 22,6 32,0`;
+  const arm = (y: number) => flap([-94, -24], [CORD_X, y], 30, 16, y < -40 ? -6 : 6);
   return (
     <g>
       <rect x={win.x} y={win.y} width={win.w} height={win.h} rx="14" className="g-shape" />
@@ -225,7 +231,7 @@ function Curtain({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
           key={i}
           x1={win.x + 20}
           y1={top + 28 + i * 26}
-          x2={win.x + (i % 2 ? 120 : 150)}
+          x2={win.x + (i % 2 ? 120 : 148)}
           y2={top + 28 + i * 26}
           className="g-line"
         />
@@ -263,39 +269,32 @@ function Curtain({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
         />
         <path d={hem} className="g-line" />
       </motion.g>
-      <g>
-        <LogoGhost
-          eyes={eyes}
-          front={
-            <MotionTube
-              d={Array.isArray(pullY) ? pullY.map(armTo) : [armTo(pullY)]}
-              width={10}
-              transition={loop}
+      <LogoGhost
+        eyes={eyes}
+        behind={
+          <>
+            <path
+              d={`M${String(CORD_X)},${String(top)} H${String(win.x)}`}
+              className="g-line g-thin"
             />
-          }
-        />
-      </g>
-      <line x1={CORD_X} y1={win.y + 6} x2={win.x + 8} y2={win.y + 6} className="g-line g-thin" />
-      <motion.line
-        x1={CORD_X}
-        y1={win.y + 6}
-        x2={CORD_X}
-        initial={false}
-        animate={{ y2: pullY }}
-        transition={loop}
-        className="g-line g-thin"
+            <motion.line
+              x1={CORD_X}
+              y1={top}
+              x2={CORD_X}
+              initial={false}
+              animate={{ y2: pullY }}
+              transition={loop}
+              className="g-line g-thin"
+            />
+          </>
+        }
+        limbs={<Shape d={Array.isArray(pullY) ? pullY.map(arm) : arm(pullY)} transition={loop} />}
       />
     </g>
   );
 }
 
-const CORD_X = 10;
-
-/** Arm from the ghost to the blind's cord at height y. */
-function armTo(y: number): string {
-  const hx = CORD_X;
-  return `M-72,-38 C-52,-34 ${hx - 26},${y + 14} ${hx},${y}`;
-}
+const CORD_X = -2;
 
 /** Hat jumps off, eyes go wide, both arms up. */
 function Alarm({ moving }: { moving: boolean }) {
@@ -305,16 +304,16 @@ function Alarm({ moving }: { moving: boolean }) {
       transition={{ duration: 1.6, repeat: Infinity, times: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 1] }}
     >
       <LogoGhost
-        behind={
+        limbs={
           <>
-            <Tube d="M-196,-56 C-214,-72 -226,-96 -232,-124" width={10} />
-            <Tube d="M-66,-44 C-48,-56 -40,-82 -36,-110" width={10} />
+            <Shape d={flap([-192, -62], [-228, -118], 32, 19, -6)} />
+            <Shape d={flap([-68, -44], [2, -96], 32, 16, 6)} />
           </>
         }
         eyes={<Eyes mode="wide" blink={false} />}
         hat={
           <motion.g
-            animate={moving ? { y: [-30, -42, -30, -30] } : { y: -30 }}
+            animate={moving ? { y: [-34, -46, -34, -34] } : { y: -34 }}
             transition={{ duration: 1.6, repeat: Infinity, times: [0, 0.12, 0.3, 1] }}
           >
             <Hat style={{ transform: "rotate(-9deg)", transformOrigin: "-100px -110px" }} />
@@ -322,11 +321,11 @@ function Alarm({ moving }: { moving: boolean }) {
         }
       />
       {[
-        "M-16,-150 l14,-14",
-        "M-6,-118 l20,-5",
-        "M-28,-176 l4,-18",
-        "M-214,-170 l-12,-12",
-        "M-232,-146 l-18,-4",
+        "M-16,-160 l14,-14",
+        "M-4,-128 l20,-5",
+        "M-28,-186 l4,-18",
+        "M-206,-176 l-12,-12",
+        "M-226,-150 l-18,-4",
       ].map((d) => (
         <path key={d} d={d} className="g-line" />
       ))}
@@ -374,22 +373,17 @@ function Sleep({ moving }: { moving: boolean }) {
   );
 }
 
-/** A finger in front of where a mouth would be. */
+/** A hand comes up from the side, one finger up in front of the face. */
 function Shh({ eyes }: { eyes: React.ReactNode }) {
-  const x = FACE.x;
-  const fist = { x: x + 1, y: FACE.y + 16 };
+  const x = FACE.x - 1;
   return (
     <LogoGhost
       eyes={eyes}
       front={
-        <>
-          <Tube
-            d={`M-66,-4 C-70,-14 ${fist.x + 8},${fist.y + 14} ${fist.x + 2},${fist.y + 4}`}
-            width={9}
-          />
-          <Tube d={`M${x},${fist.y - 2} L${x},${EYES[0].cy + 8}`} width={5} />
-          <circle cx={fist.x} cy={fist.y} r="8.5" className="g-shape" />
-        </>
+        <Union>
+          <Shape d={flap([-66, -26], [x - 2, -42], 24, 17, -5)} />
+          <Shape d={flap([x, -40], [x, -59], 9, 8)} />
+        </Union>
       }
     />
   );
@@ -475,28 +469,31 @@ function Notch({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
 
 /** Waves one arm. */
 function Wave({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
+  const swing = {
+    style: { originX: "-194px", originY: "-62px", transformBox: "view-box" as const },
+    animate: moving ? { rotate: [0, 16, -8, 16, -8, 0, 0] } : undefined,
+    transition: {
+      duration: 2.4,
+      repeat: Infinity,
+      times: [0, 0.12, 0.24, 0.36, 0.48, 0.6, 1],
+    },
+  };
   return (
     <motion.g {...float(moving, 3, 3)}>
       <LogoGhost
         eyes={eyes}
-        behind={
-          <motion.g
-            style={{ originX: "-64px", originY: "-40px", transformBox: "view-box" }}
-            animate={moving ? { rotate: [0, -16, 8, -16, 8, 0, 0] } : undefined}
-            transition={{
-              duration: 2.4,
-              repeat: Infinity,
-              times: [0, 0.12, 0.24, 0.36, 0.48, 0.6, 1],
-            }}
-          >
-            <Tube d="M-72,-40 C-44,-46 -8,-62 8,-98" width={10} />
-            <path d="M22,-112 a18,18 0 0 1 4,22" className="g-line g-thin" />
-            <path d="M30,-124 a28,28 0 0 1 6,36" className="g-line g-thin" />
+        limbs={
+          <motion.g {...swing}>
+            <Shape d={flap([-190, -60], [-236, -120], 32, 20, -8)} />
+          </motion.g>
+        }
+        front={
+          <motion.g {...swing}>
+            <path d="M-252,-118 a18,18 0 0 1 2,-22" className="g-line g-thin" />
+            <path d="M-262,-110 a28,28 0 0 1 4,-38" className="g-line g-thin" />
           </motion.g>
         }
       />
     </motion.g>
   );
 }
-
-export { Body };
