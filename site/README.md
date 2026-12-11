@@ -1,6 +1,6 @@
 # Hideout's landing page
 
-A static page built with Vite, React, Tailwind and Motion into `dist/`, hosted on Vercel at https://hideout.vercel.app (the `hideout` project on the mf-deev account).
+A static page built with Vite, React, Tailwind and Motion into `dist/`, hosted on Vercel at https://hideout-mac.vercel.app (the `hideout` project on the mf-deev account).
 
 ```
 bun install
@@ -36,10 +36,10 @@ Vercel serves `dist/` as it is, with no build step there, because the build read
 ```
 bun run build
 cd dist
-vercel link --yes --scope mf-deev --project hideout
-vercel deploy --prod --scope mf-deev
+vercel link --yes --project hideout
+vercel deploy --prod
 ```
 
-`vercel link` writes `dist/.vercel`, which the next build deletes along with the rest of `dist/`, so link again before each deploy. Use the mf-deev account only.
+`vercel link` writes `dist/.vercel`, which the next build deletes along with the rest of `dist/`, so link again before each deploy. Check `vercel whoami` says mf-deev first: this project belongs on that account only. The address hideout-mac.vercel.app is a domain on the project, so each production deploy moves it along.
 
 The Download buttons point at the latest GitHub release. They work for visitors once the repository is public.
