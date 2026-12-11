@@ -367,8 +367,9 @@ scene_settings() {
     read wx wy ww wh <<< "$(osascript -e 'tell application "System Events" to tell process "Hideout" to get {position, size} of window 1' | tr -d ',')"
     move 300 900
     record settings 15 || return 1
-    for row in 1 2 3 4 5 6 7; do
-        osascript -e "tell application \"System Events\" to tell process \"Hideout\" to select row $row of outline 1 of scroll area 1 of group 1 of splitter group 1 of group 1 of window 1" >/dev/null 2>&1
+    local pane
+    for pane in General Detection Quiet Curtain Watch Permissions About; do
+        "$root/spike/bin/ax" press $(pgrep -x Hideout) "Hideout Settings" "$pane" >/dev/null 2>&1
         sleep 1.9
     done
     waitRecord

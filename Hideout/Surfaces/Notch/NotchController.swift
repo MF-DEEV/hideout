@@ -48,6 +48,17 @@ final class NotchController {
         panel.sharingType = CapturePolicy.sharingType
         panel.orderFrontRegardless()
         self.panel = panel
+        if Self.pinnedOpen { setExpanded(true) }
+    }
+
+    /// Debug builds launched with `-HideoutNotchOpen YES` keep the notch open, so screenshots
+    /// of it don't need the mouse.
+    private static var pinnedOpen: Bool {
+        #if DEBUG
+            UserDefaults.standard.bool(forKey: "HideoutNotchOpen")
+        #else
+            false
+        #endif
     }
 
     func hide() {
@@ -66,6 +77,7 @@ final class NotchController {
 
     /// Hover in opens at once; hover out waits a moment so crossing the edge doesn't flicker.
     func hover(_ inside: Bool) {
+        guard !Self.pinnedOpen else { return }
         collapseTask?.cancel()
         collapseTask = nil
         if inside {
@@ -96,7 +108,7 @@ final class NotchController {
     }
 
     private func checkMouse() {
-        guard isExpanded, let panel else { return }
+        guard isExpanded, !Self.pinnedOpen, let panel else { return }
         if !panel.frame.insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation), collapseTask == nil {
             hover(false)
         }

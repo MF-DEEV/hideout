@@ -18,6 +18,7 @@ Hideout (called Ghost until 2026-12-10) is a native macOS menu bar app that gets
 - 2026-12-10: logo on `feat/logo`: an outlined HIDEOUT wordmark with sagging letter bottoms and a leaning ghost in a fedora (Dawid's pick from a set of variants). `docs/media/logo-white.svg` and `logo-black.svg` (the README picks one by color scheme); the film's end card draws it from `scripts/demos/film/src/logo.ts`, which holds the same paths.
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 - 2026-12-11: landing page in `site/` on `feat/site` (Vite, React, Tailwind, Motion, Lenis): the logo's ghost in nine poses, the README recordings playing in cartoon TVs, black and white only. Deployed to Vercel (mf-deev account, project `hideout`). How it is built and deployed is in [site/README.md](site/README.md).
+- 2026-12-11: the app takes the website's look on `feat/brand-ui` (Dawid's call): ink and off-white lines, Bungee headings, outlined pill buttons, an outlined switch, the logo ghost in a pose per state (`Hideout/Brand/`), a ghost menu bar icon and a new app icon. Always dark; red only for the warning. Checked end to end with a real Chrome share and a `.env` in front.
 
 Read these before starting:
 
@@ -51,7 +52,7 @@ The owner is Dawid Buszta (GitHub `MF-DEEV`).
 
 - `scripts/check.sh` passes (`swift-format lint --strict`, build, tests).
 - The change has been run end to end in the real app: build, install, trigger the real flow (start a real share, watch Hideout react) and confirm the result. Type checks and unit tests alone don't count.
-- For UI changes: screenshots of every surface you touched in light and dark mode, plus one with Reduce Transparency on.
+- For UI changes: screenshots of every surface you touched. Hideout is always dark, so one appearance is enough; check one with Reduce Motion on.
 - Prove a suspected bug with a repro before fixing it, and re-run the repro after the fix.
 
 ## Environment
@@ -70,8 +71,8 @@ Reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 - Swift 6 + SwiftUI, with AppKit where SwiftUI can't reach. The Xcode project is generated from `project.yml` by XcodeGen (`brew install xcodegen`); `Hideout.xcodeproj` is not committed.
 - macOS 26 is the minimum. Test on 26, and on 27 before release.
 - UI in English only, strings in a String Catalog.
-- Native look only: Liquid Glass APIs, SF Symbols, system font and colors. No custom palette, no custom blur.
-- Surfaces: menu bar (default), notch, floating pill (later), or none. Notch and pill use Hideout's own `NSPanel` with `glassEffect`, not DynamicNotchKit. Menu bar, notch and pill can be combined; "none" excludes the rest and leaves only hotkeys and sounds.
+- Hideout's own look, the same as the logo and the website (2026-12-11, replaces "native look only"): the logo's ink, an off-white line, Bungee headings, the system font for text, drawn outlines, always dark. Red only when something private is in front. The pieces live in `Hideout/Brand/`: `Brand` (colors, fonts, buttons, switch, keys, sections), `GhostView` (the logo ghost in poses, from `LogoPaths`), `GhostIcon` (menu bar icon), `LogoMark`.
+- Surfaces: menu bar (default), notch, floating pill (later), or none. Notch and pill use Hideout's own `NSPanel` (black with a drawn outline), not DynamicNotchKit. Menu bar, notch and pill can be combined; "none" excludes the rest and leaves only hotkeys and sounds.
 - Everything free: no Apple Developer account, no notarization. A stable self-signed signing identity, a DMG in GitHub Releases, Sparkle once the repo is public, no official Homebrew cask.
 - Hideout turns on Focus by itself when sharing starts. Hiding windows takes one click or a hotkey. Calls and screen recordings have separate toggles. OCR waits for v2, and there is one rule set (no profiles) to start.
 - Detection state is a set of active sources plus a "hold" state, so overlapping sources work and a hidden sharing bar doesn't end the session.
@@ -106,6 +107,7 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 - Bundle identifier: `io.github.mf-deev.ghost`. Designated requirement: `identifier "io.github.mf-deev.ghost" and certificate leaf = H"7ac035f3b3aad9d49b1565176ebc6494d376dd37"`.
 - Hideout's windows use `sharingType = .none`, so screenshots of them come out empty. For screenshots, run a Debug build with `-HideoutAllowCapture YES`: `open -n build/DerivedData/Build/Products/Debug/Hideout.app --args -HideoutAllowCapture YES`.
 - Hideout has no Dock icon, so its windows can open behind other apps; `AppWindows.show` orders them up. Synthetic AppleScript clicks don't activate Hideout, real clicks do (`spike/bin/click`).
+- Debug builds also take `-HideoutNotchOpen YES`, which keeps the notch open for screenshots without moving the mouse. Window screenshots without the mouse: `screencapture -l <window id>`; Settings panes switch with `spike/bin/ax press <pid> "Hideout Settings" <pane>`.
 - `scripts/e2e-share.sh launch|start|stop|quit` drives a real Chrome screen share (separate profile, no sign-in, `spike/share-test.html`), which is enough to test detection and Quiet end to end without a call.
 - Hideout logs to the unified log under the subsystem `io.github.mf-deev.ghost`: `/usr/bin/log stream --level info --predicate 'subsystem == "io.github.mf-deev.ghost"'` (zsh has its own `log` builtin, so use the full path).
 - The restore journal lives in `~/Library/Application Support/Hideout/journal.json` and is deleted when there's nothing to undo.
@@ -124,7 +126,7 @@ Read these before designing anything. Sources and test details are in [docs/RESE
 
 ## Design process
 
-- Native first: if SwiftUI or AppKit has a control for it, use that control.
+- Use the brand pieces in `Hideout/Brand/` (buttons, switch, sections, keys, the ghost) before anything new, and keep native behavior: keyboard focus, VoiceOver labels, Reduce Motion.
 - For product UI, the `ui-ux-pro-max` skill leads (if available). taste-skill's anti-default rules still apply: no purple gradients, no emoji as icons, no generic three-card layouts.
 - Motion has a reason (state change, feedback) and respects Reduce Motion.
 - Look at the result running before calling it done (see Definition of done).

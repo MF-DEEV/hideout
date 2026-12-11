@@ -1,33 +1,38 @@
 {
-  "fill" : {
-    "solid" : "srgb:0.10196,0.11373,0.13333,1.00000"
+  "fill": {
+    "solid": "srgb:0.05490,0.06667,0.08627,1.00000"
   },
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : true,
-          "image-name" : "ghost.svg",
-          "name" : "Hideout",
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [ 0, 0 ]
+          "glass": true,
+          "image-name": "ghost.svg",
+          "name": "Hideout",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
           }
         }
       ],
-      "name" : "Hideout",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "name": "Hideout",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.4
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.4
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : [ "macOS" ]
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
   }
 }

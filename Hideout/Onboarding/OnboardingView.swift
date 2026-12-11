@@ -5,45 +5,46 @@ struct OnboardingView: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 8) {
-                Image(systemName: "eye.slash.circle.fill")
-                    .font(.system(size: 56))
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
-                Text("Set up Hideout")
-                    .font(.largeTitle.weight(.semibold))
-                Text(
-                    "When you share your screen, Hideout turns on Do Not Disturb and can hide the apps you mark as private. It needs three things from macOS first. Nothing leaves your Mac."
-                )
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 40)
-            .padding(.top, 36)
-
-            Form {
-                Section {
-                    ForEach(Permission.allCases) { PermissionRow(permission: $0) }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 22) {
+                GhostView(pose: state.permissions.allGranted ? .lean : .wave)
+                    .frame(width: 130, height: 100)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Set up Hideout")
+                        .font(Brand.display(30))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(
+                        "When you share your screen, Hideout turns on Do Not Disturb and can hide the apps you mark as private. It needs three things from macOS first. Nothing leaves your Mac."
+                    )
+                    .foregroundStyle(Brand.mute)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .formStyle(.grouped)
-            .scrollDisabled(true)
-            .frame(height: 260)
+            .padding(.horizontal, 32)
+            .padding(.top, 44)
+
+            BrandSection {
+                ForEach(Permission.allCases) { PermissionRow(permission: $0) }
+            }
+            .padding(.horizontal, 32)
+            .padding(.top, 28)
 
             HStack {
                 Button("Set Up Later") { finish() }
+                    .buttonStyle(.brandPlain)
                 Spacer()
                 Button("Done") { finish() }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandSolid)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!state.permissions.allGranted)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
+            .padding(.horizontal, 32)
+            .padding(.top, 24)
+            .padding(.bottom, 26)
         }
-        .frame(width: 560)
+        .frame(width: 600)
+        .background(Brand.ink)
+        .brandSurface()
         .onAppear { state.permissions.beginWatching() }
         .onDisappear {
             state.permissions.endWatching()

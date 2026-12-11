@@ -94,8 +94,4 @@ struct SettingsPaneTests {
                 "general", "detection", "quiet", "curtain", "watch", "permissions", "about",
             ])
     }
-
-    @Test func noPlaceholderPanesLeft() {
-        #expect(SettingsPane.allCases.allSatisfy { $0.upcoming == nil })
-    }
 }

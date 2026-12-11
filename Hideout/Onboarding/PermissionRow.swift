@@ -24,7 +24,7 @@ extension Permission {
         switch self {
         case .screenRecording: "rectangle.dashed.badge.record"
         case .accessibility: "accessibility"
-        case .focusShortcuts: "moon.fill"
+        case .focusShortcuts: "moon"
         }
     }
 
@@ -43,17 +43,25 @@ struct PermissionRow: View {
 
     var body: some View {
         let status = state.permissions.status(of: permission)
-        LabeledContent {
-            StatusControl(permission: permission, status: status)
-        } label: {
-            Label {
+        HStack(alignment: .center, spacing: 14) {
+            Image(systemName: permission.symbol)
+                .font(.system(size: 18))
+                .frame(width: 40, height: 40)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .strokeBorder(Brand.paper, lineWidth: Brand.line)
+                }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(permission.title)
+                    .font(.body.weight(.semibold))
                 Text(status == .needsRelaunch ? "macOS turns this on after Hideout restarts." : permission.reason)
-            } icon: {
-                Image(systemName: permission.symbol)
-                    .foregroundStyle(.tint)
-                    .frame(width: 22)
+                    .font(.callout)
+                    .foregroundStyle(Brand.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            StatusControl(permission: permission, status: status)
         }
         .accessibilityElement(children: .contain)
     }
@@ -69,16 +77,18 @@ private struct StatusControl: View {
         case .granted:
             Label {
                 Text(permission == .focusShortcuts ? "Installed" : "Allowed")
-                    .foregroundStyle(.secondary)
             } icon: {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                Image(systemName: "checkmark.circle")
             }
+            .font(.callout.weight(.medium))
+            .foregroundStyle(Brand.paper)
             .contentTransition(.symbolEffect(.replace))
         case .needsRelaunch:
             Button("Restart Hideout") { state.permissions.relaunch() }
+                .buttonStyle(BrandButtonStyle(kind: .solid, compact: true))
         case .missing:
             Button(permission.actionTitle) { state.permissions.request(permission) }
+                .buttonStyle(BrandButtonStyle(kind: .outline, compact: true))
         case .unknown:
             ProgressView()
                 .controlSize(.small)

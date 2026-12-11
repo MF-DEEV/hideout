@@ -9,38 +9,33 @@ struct CurtainPane: View {
 
     var body: some View {
         let curtain = state.curtain
-        Form {
-            Section {
+        VStack(alignment: .leading, spacing: 26) {
+            HStack(alignment: .center, spacing: 20) {
+                GhostView(pose: .shh)
+                    .frame(width: 110, height: 88)
+                Text("Hide Private Apps hides these, except the app you're sharing from.")
+                    .font(.title3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            BrandSection(title: "Private apps") {
                 ForEach(curtain.settings.rules) { rule in
                     RuleRow(rule: rule)
                 }
-                .onDelete { offsets in
-                    curtain.updateSettings { $0.rules.remove(atOffsets: offsets) }
-                }
-            } header: {
-                Text("Private apps")
-            } footer: {
-                HStack {
-                    Text("Hideout never hides the app you're sharing from.")
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Add App…", action: addApp)
-                }
             }
+            Button("Add App…", action: addApp)
+                .buttonStyle(.brand)
 
-            Section {
+            BrandSection(footer: Text("The cover shows your wallpaper over the icons until sharing ends.")) {
                 Toggle(
                     "Cover desktop icons",
                     isOn: Binding(
                         get: { curtain.settings.coverDesktop },
                         set: { value in curtain.updateSettings { $0.coverDesktop = value } }))
-                KeyboardShortcuts.Recorder("Hide Private Apps", name: .hidePrivateApps)
-            } footer: {
-                Text("The cover shows your wallpaper over the icons until sharing ends.")
-                    .foregroundStyle(.secondary)
+                BrandRow(title: Text("Hide Private Apps")) {
+                    KeyboardShortcuts.Recorder(for: .hidePrivateApps)
+                }
             }
         }
-        .formStyle(.grouped)
     }
 
     private func addApp() {
@@ -68,7 +63,7 @@ private struct RuleRow: View {
 
     var body: some View {
         let curtain = state.curtain
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             AppIcon(bundleID: rule.bundleID)
             Toggle(
                 isOn: Binding(
@@ -81,19 +76,27 @@ private struct RuleRow: View {
                         }
                     })
             ) {
-                Text(rule.name)
-                if NSWorkspace.shared.urlForApplication(withBundleIdentifier: rule.bundleID) == nil {
-                    Text("Not installed")
-                } else {
-                    Text(rule.action == .hideApp ? "Hide the app" : "Minimize private and bank windows")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(rule.name)
+                    Group {
+                        if NSWorkspace.shared.urlForApplication(withBundleIdentifier: rule.bundleID) == nil {
+                            Text("Not installed")
+                        } else {
+                            Text(rule.action == .hideApp ? "Hide the app" : "Minimize private and bank windows")
+                        }
+                    }
+                    .font(.callout)
+                    .foregroundStyle(Brand.mute)
                 }
             }
             Button {
                 curtain.updateSettings { $0.rules.removeAll { $0.id == rule.id } }
             } label: {
                 Image(systemName: "minus.circle")
+                    .frame(width: 24, height: 24)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
+            .foregroundStyle(Brand.mute)
             .help("Remove \(rule.name)")
             .accessibilityLabel("Remove \(rule.name)")
         }
@@ -111,7 +114,7 @@ private struct AppIcon: View {
             } else {
                 Image(systemName: "app.dashed")
                     .resizable()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Brand.mute)
             }
         }
         .frame(width: 24, height: 24)
