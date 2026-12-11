@@ -2,7 +2,7 @@
 
 Every GIF in the [README](../../README.md) is a take of the real app, recorded by a scene in [`scripts/demos/record.sh`](../../scripts/demos/record.sh). Each scene writes three files here: `<scene>.gif` for the README, `<scene>.mp4` (H.264) for a landing page, and `<scene>.jpg`, a poster frame.
 
-When a feature changes, update its README section and record its scene again.
+When a feature changes, update its README section and record its scene again. The landing page in `site/` plays the same MP4s and posters (`site/src/media.ts`), so rebuild and deploy it too (see `site/README.md`).
 
 ## Recording
 

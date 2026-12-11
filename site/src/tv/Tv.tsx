@@ -51,9 +51,18 @@ export function Tv({
   const box = percentBox(screen, view);
   const radius = 30;
   const knob = g.knobs[0];
-  const buttonBox = knob
-    ? percentBox({ x: knob.x - knob.r, y: knob.y - knob.r, w: knob.r * 2, h: knob.r * 2 }, view)
-    : percentBox({ x: screen.x + screen.w - 84, y: screen.y + screen.h - 84, w: 64, h: 64 }, view);
+  // The Play/Pause button: on the big knob, or in the screen's corner. At
+  // least 44 px whatever the TV's size, centered on its spot.
+  const spot = knob
+    ? { x: knob.x, y: knob.y, d: knob.r * 2 }
+    : { x: screen.x + screen.w - 52, y: screen.y + screen.h - 52, d: 64 };
+  const buttonBox = {
+    left: `${String(((spot.x - view.x) / view.w) * 100)}%`,
+    top: `${String(((spot.y - view.y) / view.h) * 100)}%`,
+    width: `max(44px, ${String((spot.d / view.w) * 100)}%)`,
+    aspectRatio: "1",
+    translate: "-50% -50%",
+  };
   const vb = `${String(view.x)} ${String(view.y)} ${String(view.w)} ${String(view.h)}`;
   const action = clip.playing ? "Pause" : "Play";
 

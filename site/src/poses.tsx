@@ -50,7 +50,7 @@ function Page() {
       <div className="vignette" aria-hidden="true" />
 
       <header className="pt-16 pb-20">
-        <Wordmark draw className="w-full max-w-[1100px] text-paper" />
+        <Wordmark draw="mount" className="w-full max-w-[1100px] text-paper" />
       </header>
 
       <section aria-labelledby="poses">

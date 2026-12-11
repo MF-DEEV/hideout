@@ -1,6 +1,6 @@
 // The Hideout ghost in its poses. Every pose is built from the logo's own
 // paths (parts.tsx) plus limbs and props drawn with the same line.
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { useId, useRef, type CSSProperties } from "react";
 
 import { useLook } from "./look.ts";
@@ -49,6 +49,8 @@ export interface GhostProps {
   /** Accessible name; without one the drawing is decorative. */
   label?: string;
   style?: CSSProperties;
+  /** Peek only: draw the ledge line (off when something else is the ledge). */
+  ledge?: boolean;
 }
 
 export function Ghost({
@@ -58,11 +60,13 @@ export function Ghost({
   animate = true,
   label,
   style,
+  ledge = true,
 }: GhostProps) {
   const id = useId();
   const ref = useRef<SVGSVGElement>(null);
   const reduce = useReducedMotion() ?? false;
   const moving = animate && !reduce;
+  const seen = useInView(ref, { once: true, amount: 0.4 });
   const face = pose === "notch" ? NOTCH_FACE : FACE;
   const eyes = useLook(ref, face, look && !reduce ? 3.2 : 0);
   const blink: CSSProperties = {
@@ -81,20 +85,33 @@ export function Ghost({
       overflow="visible"
     >
       <g className="boil">
-        <PoseBody pose={pose} moving={moving} eyes={<Eyes lookX={eyes.x} lookY={eyes.y} />} />
+        <PoseBody
+          pose={pose}
+          moving={moving}
+          ledge={ledge}
+          seen={seen || !moving}
+          eyes={<Eyes lookX={eyes.x} lookY={eyes.y} />}
+        />
       </g>
     </svg>
   );
 }
 
-type PoseBodyProps = { pose: Pose; moving: boolean; eyes: React.ReactNode };
+type PoseBodyProps = {
+  pose: Pose;
+  moving: boolean;
+  ledge: boolean;
+  /** The drawing has scrolled into view (always true without motion). */
+  seen: boolean;
+  eyes: React.ReactNode;
+};
 
-function PoseBody({ pose, moving, eyes }: PoseBodyProps) {
+function PoseBody({ pose, moving, ledge, seen, eyes }: PoseBodyProps) {
   switch (pose) {
     case "lean":
       return <Lean moving={moving} eyes={eyes} />;
     case "peek":
-      return <Peek moving={moving} eyes={eyes} />;
+      return <Peek seen={seen} ledge={ledge} eyes={eyes} />;
     case "detective":
       return <Detective moving={moving} eyes={eyes} />;
     case "curtain":
@@ -130,7 +147,7 @@ function Lean({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
 }
 
 /** Peeks over a ledge, fingers on the edge. */
-function Peek({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
+function Peek({ seen, ledge, eyes }: { seen: boolean; ledge: boolean; eyes: React.ReactNode }) {
   const clip = useId();
   const edge = -34;
   return (
@@ -142,16 +159,16 @@ function Peek({ moving, eyes }: { moving: boolean; eyes: React.ReactNode }) {
       </defs>
       <g clipPath={`url(#${clip})`}>
         <motion.g
-          initial={moving ? { y: 70 } : false}
-          animate={{ y: 0 }}
-          transition={{ type: "spring", stiffness: 140, damping: 14, delay: 0.2 }}
+          initial={false}
+          animate={{ y: seen ? 0 : 80 }}
+          transition={{ type: "spring", stiffness: 140, damping: 12, delay: 0.35 }}
         >
           <g transform="rotate(-9 -110 -80)">
             <LogoGhost eyes={eyes} />
           </g>
         </motion.g>
       </g>
-      <line x1="-268" y1={edge} x2="28" y2={edge} className="g-line" />
+      {ledge && <line x1="-268" y1={edge} x2="28" y2={edge} className="g-line" />}
       {[-158, -64].map((x) => (
         <g key={x}>
           <path
