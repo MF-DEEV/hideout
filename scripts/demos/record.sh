@@ -27,7 +27,7 @@ if [[ "${1:-}" == "--list" ]]; then
         "pov       the top of the README: the presenter's screen, then what the meeting gets (two takes" \
         "          for scripts/demos/film, which cuts them together)" \
         "detect    the menu while a share is running" \
-        "hide      Hide Private Apps: an app hidden, a window minimized, the desktop covered" \
+        "hide      a share starts and Hideout hides an app, a window and the desktop by itself" \
         "watch     a .env file comes to the front while sharing" \
         "notch     the notch surface opening on hover" \
         "setup     first launch and its three permissions" \
@@ -54,7 +54,6 @@ glide() { # x y
 }
 hotkey() { osascript -e "tell application \"System Events\" to key code $1 using {control down, option down, command down}"; }
 startHideout() { hotkey 5; }
-hidePrivate() { hotkey 35; }
 present() { node "$demos/cdp.mjs" $port present >/dev/null; }
 stopPresenting() { node "$demos/cdp.mjs" $port stop >/dev/null 2>&1 || true; }
 statusItem() {
@@ -269,8 +268,10 @@ povTake() { # name YES|NO
         guardStage || return 1
     fi
     t0=$EPOCHREALTIME; mark begin
-    sleep 1.5; startHideout; mark start
-    sleep 3; hidePrivate; mark hide
+    # Start Hideout also hides the private apps (on by default since 0.1.3), so there's no
+    # separate Hide Private Apps step; the times after it stay as the film expects.
+    sleep 3; startHideout; mark start
+    sleep 1.5; mark hide
     sleep 3; pressMeeting present; mark present
     sleep 4.5; glide 862 14; mark notch
     sleep 4; glide 640 520
@@ -307,13 +308,12 @@ scene_detect() {
 
 scene_hide() {
     stage --icons; launchHideout false; launchMeeting; openDocs
-    present; sleep 3
     move 300 900
     record hide 11 || return 1
-    sleep 1.5; openMenu
-    sleep 2; local cx cy; read cx cy <<< "$("$root/spike/bin/ax" center $(pgrep -x Hideout) "" "Hide Private Apps")"
-    move $cx $cy; sleep 0.6; click $cx $cy
-    sleep 6
+    # The share starts; Hideout hides the statement, the note and the icons by itself.
+    sleep 2; present
+    sleep 4.5; openMenu
+    sleep 3; closeMenu
     waitRecord
     startHideout; stopPresenting
     encode hide 0 0 1512 982 960 8

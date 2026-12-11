@@ -44,7 +44,7 @@ html.lenis body {
 
 body {
   margin: 0;
-  min-height: 100dvh;
+  min-height: 100svh;
   overflow-x: clip;
 }
 
@@ -139,7 +139,8 @@ body {
   transform: translateY(-20px) rotate(-12deg);
 }
 
-/* Line boil, stepped by useBoil(). */
+/* Line boil, stepped by useBoil(). Not on touch screens: phones render SVG filters on the
+   CPU, and redrawing them while scrolling made the page stutter. */
 .boil {
   filter: url(#boil-0);
 }
@@ -148,6 +149,17 @@ body {
 }
 :root[data-boil="2"] .boil {
   filter: url(#boil-2);
+}
+@media (pointer: coarse) {
+  .boil,
+  :root[data-boil] .boil {
+    filter: none;
+  }
+  /* Grain and vignette are full-screen layers over a scrolling page; phones skip them. */
+  .grain,
+  .vignette {
+    display: none;
+  }
 }
 
 /* ---------- Texture ---------- */

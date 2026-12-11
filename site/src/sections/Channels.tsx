@@ -44,12 +44,12 @@ const CHANNELS: Channel[] = [
   {
     label: "Hide",
     title: "Hide private apps",
-    body: "One shortcut hides Messages, Mail, your password manager and anything else on your list. It covers the desktop icons too.",
+    body: "When the share starts, Messages, Mail, your password manager and the rest of your list disappear, and the desktop icons go under your wallpaper.",
     pose: "curtain",
     clip: media.hide,
     name: "the Hide Private Apps recording",
     focus: "50% 0%",
-    keys: { keys: HIDE_KEYS, label: HIDE_LABEL, note: "Hide Private Apps" },
+    keys: { keys: HIDE_KEYS, label: HIDE_LABEL, note: "or hide them by hand" },
   },
   {
     label: "Warn",
@@ -158,9 +158,9 @@ function Pinned() {
     <div
       ref={ref}
       className="relative"
-      style={{ height: `calc(100dvh + ${String(CHANNELS.length * 75)}dvh)` }}
+      style={{ height: `calc(100svh + ${String(CHANNELS.length * 75)}svh)` }}
     >
-      <div className="sticky top-0 flex h-[100dvh] items-center overflow-hidden">
+      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-[1400px] grid-cols-[0.85fr_1.15fr] items-center gap-14 px-8 pt-16">
           <div aria-live="polite" className="min-h-[30rem]">
             <AnimatePresence mode="wait">

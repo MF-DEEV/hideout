@@ -13,9 +13,20 @@ struct CurtainPane: View {
             HStack(alignment: .center, spacing: 20) {
                 GhostView(pose: .shh)
                     .frame(width: 110, height: 88)
-                Text("Hide Private Apps hides these, except the app you're sharing from.")
+                Text("Hideout hides these when you share, except the app you're sharing from.")
                     .font(.title3)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            BrandSection(
+                footer: Text(
+                    "Also when you press Start Hideout. Show Hidden Apps brings them back early, and they come back by themselves when sharing ends."
+                )
+            ) {
+                Toggle(
+                    "Hide them as soon as you start sharing",
+                    isOn: Binding(
+                        get: { curtain.settings.hideWhenSharingStarts },
+                        set: { value in curtain.updateSettings { $0.hideWhenSharingStarts = value } }))
             }
             BrandSection(title: "Private apps") {
                 ForEach(curtain.settings.rules) { rule in

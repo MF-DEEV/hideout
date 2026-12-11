@@ -47,13 +47,17 @@ struct CurtainSettings: Codable, Equatable, Sendable {
     var rules: [CurtainRule]
     /// Cover the desktop icons with a picture of the wallpaper while hidden.
     var coverDesktop = true
+    /// Hide the private apps by itself when a share starts (or Start Hideout is pressed),
+    /// without waiting for Hide Private Apps.
+    var hideWhenSharingStarts = true
 
-    init(rules: [CurtainRule], coverDesktop: Bool = true) {
+    init(rules: [CurtainRule], coverDesktop: Bool = true, hideWhenSharingStarts: Bool = true) {
         self.rules = rules
         self.coverDesktop = coverDesktop
+        self.hideWhenSharingStarts = hideWhenSharingStarts
     }
 
-    enum CodingKeys: String, CodingKey { case rules, coverDesktop }
+    enum CodingKeys: String, CodingKey { case rules, coverDesktop, hideWhenSharingStarts }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -62,6 +66,8 @@ struct CurtainSettings: Codable, Equatable, Sendable {
         var seen: Set<String> = []
         rules = decoded.filter { seen.insert($0.bundleID).inserted }
         coverDesktop = try c.decodeIfPresent(Bool.self, forKey: .coverDesktop) ?? true
+        // Files from before 0.1.3 don't have it; they get the new default.
+        hideWhenSharingStarts = try c.decodeIfPresent(Bool.self, forKey: .hideWhenSharingStarts) ?? true
     }
 
     static let browserPatterns = ["Private Browsing", "Incognito", "InPrivate", "Bank"]

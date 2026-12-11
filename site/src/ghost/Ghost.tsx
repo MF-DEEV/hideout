@@ -65,8 +65,10 @@ export function Ghost({
   const id = useId();
   const ref = useRef<SVGSVGElement>(null);
   const reduce = useReducedMotion() ?? false;
-  const moving = animate && !reduce;
   const seen = useInView(ref, { once: true, amount: 0.4 });
+  // Poses only move while on screen: off-screen loops cost frames for nothing, most of all on phones.
+  const onScreen = useInView(ref, { amount: 0 });
+  const moving = animate && !reduce && onScreen;
   const face = pose === "notch" ? NOTCH_FACE : FACE;
   const eyes = useLook(ref, face, look && !reduce ? 3.2 : 0);
   const blink: CSSProperties = {
@@ -89,7 +91,7 @@ export function Ghost({
           pose={pose}
           moving={moving}
           ledge={ledge}
-          seen={seen || !moving}
+          seen={seen || reduce || !animate}
           eyes={<Eyes lookX={eyes.x} lookY={eyes.y} />}
         />
       </g>
