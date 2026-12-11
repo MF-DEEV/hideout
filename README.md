@@ -35,7 +35,7 @@ If a private app or a sensitive window comes to the front while you share, Hideo
 
 ## Menu bar, notch or nowhere
 
-Hideout can live in the menu bar, around the notch, or nowhere at all, with only the shortcuts. In the notch, a dot shows the state: green while watching, blue while sharing, red when something private is in front. Hover to open the controls. Pick in Settings → General.
+Hideout can live in the menu bar, around the notch, or nowhere at all, with only the shortcuts. In the notch, a dot shows the state: a ring while watching, filled while sharing, red when something private is in front. Hover to open the controls. Pick in Settings → General.
 
 <p align="center"><img src="docs/media/notch.gif" width="640" alt="Hovering the notch opens Hideout's controls."></p>
 
