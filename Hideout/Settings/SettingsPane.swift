@@ -26,19 +26,12 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
     var symbol: String {
         switch self {
         case .general: "gearshape"
-        case .detection: "dot.radiowaves.left.and.right"
+        case .detection: "magnifyingglass"
         case .quiet: "moon"
         case .curtain: "eye.slash"
         case .watch: "exclamationmark.triangle"
         case .permissions: "hand.raised"
         case .about: "info.circle"
-        }
-    }
-
-    /// What the pane will hold, shown until it gets real settings.
-    var upcoming: LocalizedStringKey? {
-        switch self {
-        case .general, .detection, .quiet, .curtain, .watch, .permissions, .about: nil
         }
     }
 }

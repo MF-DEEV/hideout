@@ -7,34 +7,19 @@ struct MenuBarLabel: View {
     var isAlerting = false
 
     var body: some View {
-        if isAlerting, let alert = Self.alertImage {
-            // Menu bar images are drawn as templates (one color). The warning needs red, so it's
-            // a non-template image.
-            Image(nsImage: alert)
-                .accessibilityLabel("Hideout, something private is on screen")
-        } else {
-            Image(systemName: symbol)
-                .accessibilityLabel(label)
-        }
+        Image(nsImage: GhostIcon.image(look))
+            .accessibilityLabel(label)
     }
 
-    private static let alertImage: NSImage? = {
-        let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-            .applying(.init(paletteColors: [.white, .systemRed]))
-        let image = NSImage(
-            systemSymbolName: "eye.trianglebadge.exclamationmark.fill", accessibilityDescription: nil)?
-            .withSymbolConfiguration(config)
-        image?.isTemplate = false
-        return image
-    }()
-
-    private var symbol: String {
-        guard isEnabled else { return "eye" }
-        return isSharing ? "eye.slash.fill" : "eye.slash"
+    private var look: GhostIcon.Look {
+        guard isEnabled else { return .off }
+        if isAlerting { return .alert }
+        return isSharing ? .sharing : .watching
     }
 
     private var label: LocalizedStringKey {
         guard isEnabled else { return "Hideout, off" }
+        if isAlerting { return "Hideout, something private is on screen" }
         return isSharing ? "Hideout, sharing" : "Hideout, on"
     }
 }
@@ -73,18 +58,34 @@ enum HideoutStatus: Equatable {
     }
 }
 
+extension GhostPose {
+    /// The ghost that goes with Hideout's state: asleep when off, on the lookout while watching,
+    /// a finger up while you share, alarmed when something private is in front.
+    static func showing(_ status: HideoutStatus, alerting: Bool) -> GhostPose {
+        if alerting, status != .off, status != .watching { return .alarm }
+        switch status {
+        case .off: return .sleep
+        case .watching: return .detective
+        case .manual, .sharing: return .shh
+        case .holding: return .peek
+        }
+    }
+}
+
 /// The window that drops down from the menu bar icon.
 struct MenuBarContent: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             HideoutControls()
-            Divider()
+            Rectangle().fill(Brand.hairline).frame(height: 1)
             HideoutFooter()
         }
         .padding(16)
-        .frame(width: 300)
+        .frame(width: 320)
+        .background(Brand.ink)
+        .brandSurface()
         .environment(\.controlActiveState, .key)
         .onAppear { state.permissions.refresh() }
     }
@@ -92,66 +93,56 @@ struct MenuBarContent: View {
 
 /// Status, the Hideout switch and the actions. Shared by the menu bar window and the notch.
 struct HideoutControls: View {
-    /// The notch shows a power button instead of the switch.
-    var usesPowerButton = false
     @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         @Bindable var state = state
         let status = HideoutStatus(isEnabled: state.isEnabled, session: state.monitor.session)
+        let alerting = state.monitor.isSharing && state.watch.isAlerting
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Image(systemName: state.monitor.isSharing ? "eye.slash.circle.fill" : "eye.slash.circle")
-                    .font(.system(size: 28))
-                    .foregroundStyle(state.isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .symbolEffect(.bounce, value: reduceMotion ? false : state.monitor.isSharing)
-                    .contentTransition(.symbolEffect(.replace))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Hideout").font(.headline)
+            HStack(spacing: 12) {
+                GhostView(pose: .showing(status, alerting: alerting))
+                    .frame(width: 68, height: 56)
+                    .id(GhostPose.showing(status, alerting: alerting))
+                    .transition(reduceMotion ? .identity : .scale(scale: 0.6).combined(with: .opacity))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Hideout")
+                        .font(Brand.display(18))
                     Text(status.title)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.callout)
+                        .foregroundStyle(Brand.mute)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.opacity)
                 }
-                Spacer()
-                if usesPowerButton {
-                    Button {
-                        state.isEnabled.toggle()
-                    } label: {
-                        Image(systemName: "power")
-                            .foregroundStyle(state.isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    }
-                    .buttonStyle(.glass)
+                Spacer(minLength: 0)
+                BrandSwitch(isOn: $state.isEnabled)
                     .accessibilityLabel(state.isEnabled ? "Turn Hideout off" : "Turn Hideout on")
                     .help(state.isEnabled ? "Turn Hideout off" : "Turn Hideout on")
-                } else {
-                    Toggle("Hideout", isOn: $state.isEnabled)
-                        .toggleStyle(.switch)
-                        .labelsHidden()
-                }
             }
+            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.7), value: status)
 
             if state.isEnabled {
                 HideoutModeButton(isSharing: state.monitor.isSharing) {
                     Task { await state.toggleHideout() }
                 }
-                if state.monitor.isSharing, state.watch.isAlerting {
+                if alerting {
                     Label {
                         Text("Something private is in front")
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.red)
                     }
-                    .font(.callout)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Brand.alert)
                 }
                 if state.monitor.isSharing {
                     CurtainButton()
                 }
                 if state.journal.value.focusTurnedOn {
-                    Label("Do Not Disturb is on", systemImage: "moon.fill")
+                    Label("Do Not Disturb is on", systemImage: "moon")
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Brand.mute)
                 }
             }
 
@@ -162,12 +153,10 @@ struct HideoutControls: View {
                     Label {
                         Text(missingCount == 1 ? "1 permission missing" : "\(missingCount) permissions missing")
                     } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
+                        Image(systemName: "exclamationmark.triangle")
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(BrandButtonStyle(kind: .outline, fullWidth: true))
             }
         }
     }
@@ -191,6 +180,7 @@ struct HideoutFooter: View {
             Button("Quit Hideout") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
+        .buttonStyle(.brandPlain)
     }
 }
 
@@ -202,18 +192,13 @@ private struct HideoutModeButton: View {
         Button(action: action) {
             HStack {
                 Text(isSharing ? "Done Sharing" : "Start Hideout")
-                    .fontWeight(.medium)
                 Spacer()
                 if let shortcut = KeyboardShortcuts.getShortcut(for: .startHideout) {
-                    Text(shortcut.description)
-                        .opacity(0.8)
+                    KeyCaps(shortcut: shortcut.description)
                 }
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
-        .controlSize(.large)
+        .buttonStyle(BrandButtonStyle(kind: .solid, fullWidth: true))
         .help(isSharing ? "Put everything back now" : "Get ready before you share")
     }
 }
@@ -230,9 +215,8 @@ private struct CurtainButton: View {
                 curtain.restore()
             } label: {
                 Label("Show Hidden Apps", systemImage: "eye")
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(BrandButtonStyle(kind: .outline, fullWidth: true))
             .help("Bring back what Hideout hid")
         } else {
             let count = curtain.hideableAppCount(protecting: state.monitor.sharingPIDs)
@@ -243,12 +227,12 @@ private struct CurtainButton: View {
                     Label(count == 0 ? "Hide Private Apps" : "Hide Private Apps (\(count))", systemImage: "eye.slash")
                     Spacer()
                     if let shortcut = KeyboardShortcuts.getShortcut(for: .hidePrivateApps) {
-                        Text(shortcut.description).foregroundStyle(.secondary)
+                        KeyCaps(shortcut: shortcut.description)
+                            .foregroundStyle(Brand.mute)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(BrandButtonStyle(kind: .outline, fullWidth: true))
             .help("Hide the apps on your private list, except the one you're sharing from")
         }
     }

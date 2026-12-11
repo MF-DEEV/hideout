@@ -37,9 +37,10 @@ enum AppWindows {
             window = NSWindow(contentViewController: controller)
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             window.title = String(localized: "Hideout Settings")
-            window.toolbar = NSToolbar(identifier: "settings")
-            window.toolbarStyle = .unified
-            window.setContentSize(NSSize(width: 720, height: 480))
+            // The drawn sidebar runs up under the traffic lights; no title bar of its own.
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.setContentSize(NSSize(width: 760, height: 540))
             // Reopen where the user left it; center only the first time.
             if !window.setFrameUsingName("HideoutSettings") { window.center() }
             window.setFrameAutosaveName("HideoutSettings")
@@ -54,6 +55,9 @@ enum AppWindows {
             window.center()
         }
         window.isReleasedWhenClosed = false
+        // Hideout is always dark, on the logo's ink.
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = Brand.nsInk
         window.sharingType = CapturePolicy.sharingType
         closeObservers[kind] = NotificationCenter.default.addObserver(
             forName: NSWindow.willCloseNotification, object: window, queue: .main

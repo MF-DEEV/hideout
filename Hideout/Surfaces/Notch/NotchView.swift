@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The notch surface. Collapsed: a thin black band that extends the notch, with a status dot on
-/// the right. Expanded: the band drops down into a panel with Hideout's controls. Without a notch,
-/// the same thing is a small glass pill.
+/// the right. Expanded: the band drops down into a panel with Hideout's controls, outlined like
+/// the rest of Hideout. Without a notch, the same thing is a small ink pill.
 struct NotchView: View {
     let controller: NotchController
     @Environment(AppState.self) private var state
@@ -37,17 +37,17 @@ struct NotchView: View {
         } else {
             StatusDot(status: status)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .glassEffect(.regular, in: .capsule)
+                .background(Brand.ink, in: Capsule())
+                .overlay { Capsule().strokeBorder(Brand.paper, lineWidth: Brand.line) }
                 .onTapGesture { controller.setExpanded(true) }
         }
     }
 
     @ViewBuilder
     private func expanded(hasNotch: Bool, notchHeight: CGFloat) -> some View {
-        // The switch's glass knob doesn't draw in this clear panel (macOS 26.6.2), so the notch
-        // uses a power button instead.
-        let content = VStack(alignment: .leading, spacing: 12) {
-            HideoutControls(usesPowerButton: true)
+        let content = VStack(alignment: .leading, spacing: 14) {
+            HideoutControls()
+            Rectangle().fill(Brand.hairline).frame(height: 1)
             HideoutFooter()
         }
         .padding(16)
@@ -57,17 +57,22 @@ struct NotchView: View {
             controller.contentHeightChanged(height + (hasNotch ? notchHeight : 0))
         }
         if hasNotch {
+            // Black like the notch it grows from, with the drawn outline below it.
             VStack(spacing: 0) {
                 Color.clear.frame(height: notchHeight)
                 content
             }
             .background(NotchShape(bottomRadius: 24).fill(.black))
-            .environment(\.colorScheme, .dark)
+            .overlay { NotchOutline(bottomRadius: 24).stroke(Brand.paper, lineWidth: Brand.line) }
+            .brandSurface()
         } else {
-            GlassEffectContainer {
-                content
-                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
-            }
+            content
+                .background(Brand.ink, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(Brand.paper, lineWidth: Brand.line)
+                }
+                .brandSurface()
         }
     }
 
@@ -76,27 +81,29 @@ struct NotchView: View {
     }
 }
 
-/// A status light: gray when off, green when watching, the accent color while sharing,
-/// red when something private is in front.
+/// A status light in the logo's two colors: a faint ring when off, a ring while watching, a dot
+/// while sharing. Red only when something private is in front.
 private struct StatusDot: View {
     @Environment(AppState.self) private var state
     let status: HideoutStatus
 
     var body: some View {
-        Circle()
-            .fill(color)
-            .frame(width: 8, height: 8)
-            .accessibilityElement()
-            .accessibilityLabel(Text("Hideout: \(Text(status.title))"))
-    }
-
-    private var color: Color {
-        if state.monitor.isSharing, state.watch.isAlerting { return .red }
-        switch status {
-        case .off: return .gray
-        case .watching: return .green
-        case .manual, .sharing, .holding: return .accentColor
+        let alerting = state.monitor.isSharing && state.watch.isAlerting
+        ZStack {
+            switch status {
+            case _ where alerting:
+                Circle().fill(Brand.alert)
+            case .off:
+                Circle().strokeBorder(Brand.faint, lineWidth: 1.5)
+            case .watching:
+                Circle().strokeBorder(Brand.paper, lineWidth: 1.5)
+            case .manual, .sharing, .holding:
+                Circle().fill(Brand.paper)
+            }
         }
+        .frame(width: 9, height: 9)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Hideout: \(Text(status.title))"))
     }
 }
 
@@ -109,5 +116,27 @@ struct NotchShape: Shape {
             roundedRect: rect,
             cornerRadii: .init(
                 topLeading: 0, bottomLeading: bottomRadius, bottomTrailing: bottomRadius, topTrailing: 0))
+    }
+}
+
+/// The expanded notch's outline: down the sides and along the rounded bottom, open at the top
+/// where it meets the screen edge.
+struct NotchOutline: Shape {
+    var bottomRadius: CGFloat
+
+    func path(in full: CGRect) -> Path {
+        // Inset so the whole line stays inside the panel.
+        let inset = Brand.line / 2
+        let rect = CGRect(
+            x: full.minX + inset, y: full.minY, width: full.width - 2 * inset, height: full.height - inset)
+        let r = min(bottomRadius, rect.width / 2, rect.height)
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - r))
+        p.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.maxY), control: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY - r), control: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        return p
     }
 }

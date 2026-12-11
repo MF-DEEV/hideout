@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let state = AppState()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Hideout has one look, dark, whatever the system's appearance (DECISIONS.md, 2026-12-11).
+        NSApp.appearance = NSAppearance(named: .darkAqua)
         guard !AppState.isRunningTests else { return }
         // A hung app must not stall a detection tick for the default 6 s.
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.5)
@@ -39,6 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct HideoutApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+    init() {
+        Brand.registerFonts()
+    }
 
     var body: some Scene {
         @Bindable var state = delegate.state
