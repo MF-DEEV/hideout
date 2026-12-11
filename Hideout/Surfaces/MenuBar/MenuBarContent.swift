@@ -106,9 +106,10 @@ struct HideoutControls: View {
                     .frame(width: 68, height: 56)
                     .id(GhostPose.showing(status, alerting: alerting))
                     .transition(reduceMotion ? .identity : .scale(scale: 0.6).combined(with: .opacity))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Hideout")
-                        .font(Brand.display(18))
+                VStack(alignment: .leading, spacing: 6) {
+                    // The outlined wordmark from the logo, not typed text.
+                    LogoMark(showsGhost: false)
+                        .frame(height: 19)
                     Text(status.title)
                         .font(.callout)
                         .foregroundStyle(Brand.mute)
