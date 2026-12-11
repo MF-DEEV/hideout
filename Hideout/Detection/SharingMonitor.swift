@@ -164,6 +164,10 @@ final class SharingMonitor {
         switch transition {
         case .started:
             logger.info("Sharing started")
+            // Private apps go first: they're what the call shouldn't see, even for a second.
+            if curtain?.settings.hideWhenSharingStarts == true {
+                await drawCurtain()
+            }
             if settings().quiet {
                 await quiet.sharingStarted(focusAlreadyOn: lastObservation.focusOn)
             }

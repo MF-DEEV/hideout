@@ -37,7 +37,7 @@ export function TwoScreens() {
         <motion.div
           ref={ref}
           className="relative mx-auto mt-16 max-w-[1180px] md:mt-24"
-          style={reduce ? undefined : { scale, rotate: tilt }}
+          style={reduce || !wide ? undefined : { scale, rotate: tilt }}
         >
           <div
             className="pointer-events-none absolute z-10 w-[22%]"

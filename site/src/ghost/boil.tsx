@@ -36,6 +36,8 @@ export function BoilFilters() {
 export function useBoil(): void {
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    // Touch screens skip the boil (see global.css), so nothing to step there.
+    const touch = matchMedia("(pointer: coarse)");
     const root = document.documentElement;
     let timer = 0;
     let frame = 0;
@@ -45,7 +47,7 @@ export function useBoil(): void {
     };
     const sync = () => {
       stop();
-      if (reduce.matches || document.hidden) {
+      if (reduce.matches || touch.matches || document.hidden) {
         root.dataset["boil"] = "0";
         return;
       }

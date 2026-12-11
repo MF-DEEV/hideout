@@ -49,7 +49,8 @@ export function useLook(
   const sy = useSpring(y, { stiffness: 220, damping: 22 });
 
   useEffect(() => {
-    if (reduce) return;
+    // Nothing to follow on a touch screen; skipping it keeps scrolling free of this work.
+    if (reduce || matchMedia("(hover: none)").matches) return;
     return subscribe((px, py) => {
       const svg = ref.current;
       const ctm = svg?.getScreenCTM();

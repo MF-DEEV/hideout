@@ -12,6 +12,7 @@ import plistlib
 import subprocess
 import sys
 import tempfile
+import time
 
 DND = {"Identifier": "com.apple.donotdisturb.mode.default", "DisplayString": "Do Not Disturb"}
 
@@ -44,12 +45,24 @@ def main() -> None:
             with open(unsigned, "wb") as f:
                 plistlib.dump(workflow(turn_on), f, fmt=plistlib.FMT_BINARY)
             signed = out / f"{name}.shortcut"
-            subprocess.run(
-                ["shortcuts", "sign", "--mode", "anyone", "-i", str(unsigned), "-o", str(signed)],
-                check=True,
-                capture_output=True,
-            )
+            sign(unsigned, signed)
             print(signed)
+
+
+def sign(unsigned: pathlib.Path, signed: pathlib.Path, attempts: int = 4) -> None:
+    """`shortcuts sign` goes through Apple's servers and now and then fails for no reason
+    (three times on 2026-12-11), so it gets a few tries before the build gives up."""
+    for attempt in range(1, attempts + 1):
+        result = subprocess.run(
+            ["shortcuts", "sign", "--mode", "anyone", "-i", str(unsigned), "-o", str(signed)],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0:
+            return
+        if attempt < attempts:
+            time.sleep(2 * attempt)
+    sys.exit(f"shortcuts sign failed {attempts} times for {unsigned.name}: {result.stderr.strip()}")
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden px-4 pt-24 pb-14 sm:px-8"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-4 pt-24 pb-14 sm:px-8"
     >
       <div className="spotlight" aria-hidden="true" />
       <div className="relative mx-auto w-full max-w-[1400px]">

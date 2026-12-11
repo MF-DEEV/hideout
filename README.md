@@ -5,15 +5,15 @@
   </picture>
 </h1>
 
-Hideout is a macOS menu bar app for people who share their screen. When you start presenting, it turns on Do Not Disturb. One shortcut hides the apps you'd rather nobody saw, and Hideout warns you if something private comes to the front while you share. When you stop, everything comes back.
+Hideout is a macOS menu bar app for people who share their screen. When you start presenting, it turns on Do Not Disturb and hides the apps you'd rather nobody saw. While you share, it warns you if something private comes to the front. When you stop, everything comes back.
 
-<p align="center"><a href="docs/media/pov.mp4"><img src="docs/media/pov.gif" width="960" alt="Two views of one call. On your screen: a bank statement and a private note are open, Start Hideout turns on Do Not Disturb, Hide Private Apps hides them and covers the desktop icons, you present, and Hideout's controls open in the notch. Then what Alex, in the call, sees: only the meeting window, and nothing at the notch. Side by side, the same second on both screens. When you're done, everything comes back."></a></p>
+<p align="center"><a href="docs/media/pov.mp4"><img src="docs/media/pov.gif" width="960" alt="Two views of one call. On your screen: a bank statement and a private note are open, Start Hideout hides them, covers the desktop icons and turns on Do Not Disturb, you present, and Hideout's controls open in the notch. Then what Alex, in the call, sees: only the meeting window, and nothing at the notch. Side by side, the same second on both screens. When you're done, everything comes back."></a></p>
 
-Requires macOS 26 or newer. Free and open source under the MIT license. Website: https://hideout-mac.vercel.app
+Requires macOS 26 or newer. Free and open source under the MIT license. Website: [hideout-mac.vercel.app](https://hideout-mac.vercel.app)
 
 ## It notices the share
 
-Hideout watches for Google Meet and other sites sharing from Chrome, Edge, Brave or Arc, for Zoom, and for screen recordings (QuickTime, the Screenshot app, `screencapture`). About a second after a share starts, Do Not Disturb goes on, and it goes off again when the share ends. If a Focus was already on, Hideout leaves it alone.
+Hideout watches for Google Meet and other sites sharing from Chrome, Edge, Brave or Arc, for Zoom, and for screen recordings (QuickTime, the Screenshot app, `screencapture`). About a second after a share starts, Do Not Disturb goes on and your private apps hide (see below). Both come back when the share ends. If a Focus was already on, Hideout leaves it alone.
 
 For any other app, press Start Hideout (⌃⌥⌘G) before you share.
 
@@ -21,11 +21,13 @@ For any other app, press Start Hideout (⌃⌥⌘G) before you share.
 
 ## Hide private apps
 
-Hide Private Apps (⌃⌥⌘P, or the button in the menu) hides the apps on your private list, minimizes browser and editor windows whose title says Private, Incognito or Bank, and covers the desktop icons and widgets with your wallpaper. The app you're sharing from stays where it is. Show Hidden Apps, or the end of the share, brings everything back.
+When a share starts, or when you press Start Hideout, Hideout hides the apps on your private list, minimizes browser and editor windows whose title says Private, Incognito or Bank, and covers the desktop icons and widgets with your wallpaper. You don't press anything. The app you're sharing from stays where it is. Show Hidden Apps, or the end of the share, brings everything back.
+
+To hide only when you ask, turn off "Hide them as soon as you start sharing" in Settings → Curtain and use Hide Private Apps (⌃⌥⌘P, or the button in the menu).
 
 The default list has Messages, WhatsApp, Messenger, Telegram, Signal, Mail, Passwords, 1Password, Bitwarden, Keychain Access and Photos. Change it in Settings → Curtain.
 
-<p align="center"><img src="docs/media/hide.gif" width="960" alt="During a share, Hide Private Apps hides Preview with a bank statement, minimizes a note titled Private, and covers the desktop icons."></p>
+<p align="center"><img src="docs/media/hide.gif" width="960" alt="A share starts, and Hideout by itself hides Preview with a bank statement, minimizes a note titled Private, and covers the desktop icons."></p>
 
 ## Warnings while you share
 
@@ -70,7 +72,7 @@ Without Screen Recording, Hideout still hides whole apps and Start Hideout still
 
 Hideout sends nothing anywhere. Window titles stay in memory and never reach a log or a file. What Hideout changed is written to `~/Library/Application Support/Hideout/journal.json` as app and window IDs only, so it can undo it after a crash.
 
-Hideout's own windows are hidden from screen captures (`NSWindow.sharingType = .none`). On macOS 26.6.2 that kept them out of Chrome's capture, a Zoom viewer and `screencapture`. Teams isn't tested yet, so while you share, Hideout's windows show counts and never app names.
+Hideout's own windows are hidden from screen captures (`NSWindow.sharingType = .none`), so Chrome, Zoom and `screencapture` don't pick them up. While you share, they show counts, never app names.
 
 ## Limits
 
@@ -91,8 +93,6 @@ scripts/dmg.sh
 ```
 
 `signing.sh` creates a self-signed certificate once, so macOS keeps Hideout's permissions when you rebuild. `build.sh --install` builds, signs and installs to `/Applications`. `check.sh` lints, builds and runs the tests. `dmg.sh` packs the Release build.
-
-The recordings above come from the real app. [docs/media/README.md](docs/media/README.md) says how to record them again. The plan (in Polish) is in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 

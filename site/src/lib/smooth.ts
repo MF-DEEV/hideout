@@ -10,7 +10,8 @@ let lenis: Lenis | null = null;
 export function useSmoothScroll(): void {
   const reduce = useReducedMotion() ?? false;
   useEffect(() => {
-    if (reduce) return;
+    // Phones keep their own scrolling: native momentum is smoother there than any smoothing.
+    if (reduce || matchMedia("(pointer: coarse)").matches) return;
     lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.11 });
     return () => {
       lenis?.destroy();

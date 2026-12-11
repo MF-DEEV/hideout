@@ -615,9 +615,9 @@ const push: Keys = [
 ];
 
 const intro: Piece[] = [
-  { from: 0.4, to: 2.6, cam: [[0, FULL]] },
-  { from: 2.6, to: 5.6, cam: push },
-  { from: 5.6, to: 8.8, cam: push },
+  { from: 0.4, to: 2.9, cam: [[0, FULL]] },
+  { from: 2.9, to: 5.9, cam: push },
+  { from: 5.9, to: 8.8, cam: push },
   { from: 9.2, to: 11.9, cam: zoomPresent },
   { from: 16.3, to: 20.5, cam: zoomNotch },
 ];
@@ -663,22 +663,19 @@ export const Film: React.FC = () => {
           title="Your screen"
           pieces={intro}
           dur={you.durationInFrames}
-          keycaps={[
-            [2.3, ["⌃", "⌥", "⌘", "G"]],
-            [5.4, ["⌃", "⌥", "⌘", "P"]],
-          ]}
+          keycaps={[[2.6, ["⌃", "⌥", "⌘", "G"]]]}
           lines={[
             [
               0,
-              2.2,
+              2.5,
               "You're about to present. A bank statement and a private note are open.",
             ],
-            [2.2, 5.2, "Start Hideout. Do Not Disturb goes on."],
             [
-              5.2,
-              8.4,
-              "Hide Private Apps. The statement, the note and the desktop icons go away.",
+              2.5,
+              5.5,
+              "Start Hideout. The statement, the note and the desktop icons go away.",
             ],
+            [5.5, 8.4, "Do Not Disturb is on too, so nothing pops up."],
             [8.4, 11.1, "Now you present, as in any call."],
             [
               11.1,
