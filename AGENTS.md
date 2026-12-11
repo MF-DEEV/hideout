@@ -19,6 +19,7 @@ Hideout (called Ghost until 2026-12-10) is a native macOS menu bar app that gets
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
 - 2026-12-11: landing page in `site/` on `feat/site` (Vite, React, Tailwind, Motion, Lenis): the logo's ghost in nine poses, the README recordings playing in cartoon TVs, black and white only. Deployed to Vercel (mf-deev account, project `hideout`). How it is built and deployed is in [site/README.md](site/README.md).
 - 2026-12-11: the app takes the website's look on `feat/brand-ui` (Dawid's call): ink and off-white lines, Bungee headings, outlined pill buttons, an outlined switch, the logo ghost in a pose per state (`Hideout/Brand/`), a ghost menu bar icon and a new app icon. Always dark; red only for the warning. Checked end to end with a real Chrome share and a `.env` in front.
+- 2026-12-11: #15 (site) and #16 (new look) merged; release v0.1.2 (build 15) on GitHub as the latest release, with the DMG; the site deployed from `main`. The Download buttons point at `releases/latest`, so GitHub must keep a non-prerelease release as latest.
 
 Read these before starting:
 
