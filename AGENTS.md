@@ -17,6 +17,7 @@ Hideout (called Ghost until 2026-12-10) is a native macOS menu bar app that gets
 - 2026-12-10: The README opens with a two-view film (your screen, then what the call gets), cut in Remotion from two real takes: `record.sh pov`, then `scripts/demos/film/render.sh`. Replaced the old hero GIF.
 - 2026-12-10: logo on `feat/logo`: an outlined HIDEOUT wordmark with sagging letter bottoms and a leaning ghost in a fedora (Dawid's pick from a set of variants). `docs/media/logo-white.svg` and `logo-black.svg` (the README picks one by color scheme); the film's end card draws it from `scripts/demos/film/src/logo.ts`, which holds the same paths.
 - 2026-12-10: Dawid is away and asked the agent to work through M2 to M6 on its own and merge each milestone's pull request itself after verifying it. Anything that needs Dawid (granting permissions, calls with other people, Teams, macOS 27) is written down for later.
+- 2026-12-11: landing page in `site/` on `feat/site` (Vite, React, Tailwind, Motion, Lenis): the logo's ghost in nine poses, the README recordings playing in cartoon TVs, black and white only. Deployed to Vercel (mf-deev account, project `hideout`). How it is built and deployed is in [site/README.md](site/README.md).
 
 Read these before starting:
 
@@ -153,6 +154,7 @@ These need Dawid at the Mac, another person in a call, or hardware the agent doe
 8. The notch pill on a Mac without a notch, and external displays.
 9. Open at login (`SMAppService`): the toggle exists but wasn't run end to end.
 10. When the repo goes public (see Open questions).
+11. The website's Download buttons point at the latest GitHub release, which visitors can open only once the repo is public.
 
 ## Open questions
 

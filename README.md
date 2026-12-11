@@ -9,7 +9,7 @@ Hideout is a macOS menu bar app for people who share their screen. When you star
 
 <p align="center"><a href="docs/media/pov.mp4"><img src="docs/media/pov.gif" width="960" alt="Two views of one call. On your screen: a bank statement and a private note are open, Start Hideout turns on Do Not Disturb, Hide Private Apps hides them and covers the desktop icons, you present, and Hideout's controls open in the notch. Then what Alex, in the call, sees: only the meeting window, and nothing at the notch. Side by side, the same second on both screens. When you're done, everything comes back."></a></p>
 
-Requires macOS 26 or newer. Free and open source under the MIT license.
+Requires macOS 26 or newer. Free and open source under the MIT license. Website: https://hideout-mac.vercel.app
 
 ## It notices the share
 
