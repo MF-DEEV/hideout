@@ -62,14 +62,14 @@ export const media = {
   setup: {
     src: setupMp4,
     poster: setupJpg,
-    aspect: 1280 / 1218,
+    aspect: 1280 / 1084,
     label:
       "The setup window with Screen Recording, Accessibility and the Focus shortcuts all allowed.",
   },
   settings: {
     src: settingsMp4,
     poster: settingsJpg,
-    aspect: 1600 / 1108,
+    aspect: 1600 / 1162,
     label:
       "A walk through the Settings panes: General, Detection, Quiet, Curtain, Watch, Permissions and About.",
   },
