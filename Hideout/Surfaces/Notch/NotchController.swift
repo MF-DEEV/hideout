@@ -103,8 +103,22 @@ final class NotchController {
             }
         }
         let frame = expanded ? geometry.expandedFrame(height: expandedHeight) : geometry.collapsedFrame
-        let animate = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        panel.setFrame(frame, display: true, animate: animate)
+        move(panel, to: frame)
+    }
+
+    /// Animates through the animator, so a later frame replaces one still on its way. The
+    /// content's height arrives while the panel is opening; `setFrame(_:display:animate:)` let
+    /// that animation finish on the old height and cut off the bottom of the panel.
+    private func move(_ panel: NSPanel, to frame: CGRect) {
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            panel.setFrame(frame, display: true)
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.2
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            panel.animator().setFrame(frame, display: true)
+        }
     }
 
     private func checkMouse() {
@@ -118,7 +132,7 @@ final class NotchController {
         guard abs(height - expandedHeight) > 0.5 else { return }
         expandedHeight = height
         guard isExpanded, let panel, let geometry else { return }
-        panel.setFrame(geometry.expandedFrame(height: height), display: true)
+        move(panel, to: geometry.expandedFrame(height: height))
     }
 
     /// Screens changed: rebuild on the right screen. If no screen is there for a moment, the
