@@ -145,26 +145,42 @@ struct GhostView: View {
 
     /// Thinnest line, in points, so a small ghost matches the frames around it.
     static let minimumLine: CGFloat = 1.6
+    /// How far past its frame the ghost may draw, as a share of the frame on each side. The
+    /// viewBox hugs the shapes, so the outline, the float, a jumping hat or a swinging arm
+    /// would otherwise be cut off at the edge.
+    static let overflow: CGFloat = 0.2
 
     var body: some View {
         let box = pose.viewBox
-        Group {
-            if animated && !reduceMotion {
-                TimelineView(.animation(minimumInterval: 1 / 30)) { context in
-                    canvas(GhostMotion.at(context.date.timeIntervalSinceReferenceDate, pose: pose))
+        Color.clear
+            .aspectRatio(box.width / box.height, contentMode: .fit)
+            .overlay {
+                // A canvas clips to its bounds, so it's bigger than the frame and draws the
+                // pose in its middle; the extra room lets the edges show.
+                GeometryReader { proxy in
+                    let grow = 1 + 2 * Self.overflow
+                    Group {
+                        if animated && !reduceMotion {
+                            TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+                                canvas(GhostMotion.at(context.date.timeIntervalSinceReferenceDate, pose: pose))
+                            }
+                        } else {
+                            canvas(.still)
+                        }
+                    }
+                    .frame(width: proxy.size.width * grow, height: proxy.size.height * grow)
+                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
                 }
-            } else {
-                canvas(.still)
             }
-        }
-        .aspectRatio(box.width / box.height, contentMode: .fit)
-        .accessibilityHidden(true)
+            .accessibilityHidden(true)
     }
 
     private func canvas(_ motion: GhostMotion) -> some View {
         Canvas { context, size in
             let box = pose.viewBox
-            let scale = min(size.width / box.width, size.height / box.height)
+            let grow = 1 + 2 * Self.overflow
+            let frame = CGSize(width: size.width / grow, height: size.height / grow)
+            let scale = min(frame.width / box.width, frame.height / box.height)
             context.translateBy(
                 x: (size.width - box.width * scale) / 2 - box.minX * scale,
                 y: (size.height - box.height * scale) / 2 - box.minY * scale)
