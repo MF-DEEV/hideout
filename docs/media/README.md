@@ -24,7 +24,11 @@ Takes and frames go to `scripts/demos/out`, which git ignores.
 
 ## The film at the top
 
-The README opens with a film cut in [Remotion](https://www.remotion.dev) from two takes of one script (`record.sh pov`). The first take records the screen with Hideout's windows capturable, so it shows what the presenter sees. The second leaves Hideout as it ships and saves what Chrome shares, the frames the meeting sends to everyone else (`meeting.html?record`). The viewer's call window around it is drawn in Remotion; what plays inside it is that saved share.
+The README opens with a 45 second film without sound. The ghost and the desk are drawn in code; the call in the middle uses the recordings from this folder. GitHub plays a video in a README only when it was uploaded as an attachment, so the file is attached to issue 21 and the README holds its link. It was uploaded while the repository was private. After making the repository public, open the README signed out, and if the film doesn't play, attach it again and change the link.
+
+## The call from both sides
+
+The film under Privacy is cut in [Remotion](https://www.remotion.dev) from two takes of one script (`record.sh pov`). The first take records the screen with Hideout's windows capturable, so it shows what the presenter sees. The second leaves Hideout as it ships and saves what Chrome shares, the frames the meeting sends to everyone else (`meeting.html?record`). The viewer's call window around it is drawn in Remotion; what plays inside it is that saved share.
 
 ```
 scripts/demos/record.sh pov
@@ -37,7 +41,7 @@ The cut in `scripts/demos/film/src/Film.tsx` uses the times of the takes it was 
 
 | README section                                                          | Scene      | Files                      | What it shows                                                             | Code                                                                                  |
 | ----------------------------------------------------------------------- | ---------- | -------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Intro                                                                   | `pov`      | `pov.gif`, `.mp4`, `.jpg`  | your screen, then what the call gets, side by side, restore               | `Hideout/Curtain/`, `Hideout/Quiet/`, `Hideout/Surfaces/Notch/`, `Hideout/Support/PrivateWindow.swift` |
+| [Privacy](../../README.md#privacy)                                      | `pov`      | `pov.gif`, `.mp4`, `.jpg`  | your screen, then what the call gets, side by side, restore               | `Hideout/Curtain/`, `Hideout/Quiet/`, `Hideout/Surfaces/Notch/`, `Hideout/Support/PrivateWindow.swift` |
 | [It notices the share](../../README.md#it-notices-the-share)            | `detect`   | `detect.*`                 | the menu before and during a share                                        | `Hideout/Detection/SharingMonitor.swift`, `Hideout/Surfaces/MenuBar/`                 |
 | [Hide private apps](../../README.md#hide-private-apps)                  | `hide`     | `hide.*`                   | a share starts and Hideout hides an app, a window and the desktop by itself | `Hideout/Curtain/`                                                                    |
 | [Warnings while you share](../../README.md#warnings-while-you-share)    | `watch`    | `watch.*`                  | a `.env` comes to the front, the red icon, the menu's warning             | `Hideout/Watch/`                                                                      |

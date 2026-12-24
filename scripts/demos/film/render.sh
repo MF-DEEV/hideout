@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Renders the README's top film into docs/media: pov.gif, pov.mp4 and pov.jpg.
+# Renders the README's two-view film into docs/media: pov.gif, pov.mp4 and pov.jpg.
 # Record the takes first with `scripts/demos/record.sh pov`. The cut in src/Film.tsx uses the
 # times of the takes it was made from; after a new recording, check them in Remotion Studio
 # (`npx remotion studio`).
