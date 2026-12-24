@@ -24,7 +24,7 @@ scenes=(pov detect hide watch notch setup settings)
 
 if [[ "${1:-}" == "--list" ]]; then
     print -l \
-        "pov       the top of the README: the presenter's screen, then what the meeting gets (two takes" \
+        "pov       under Privacy: the presenter's screen, then what the meeting gets (two takes" \
         "          for scripts/demos/film, which cuts them together)" \
         "detect    the menu while a share is running" \
         "hide      a share starts and Hideout hides an app, a window and the desktop by itself" \
@@ -238,7 +238,7 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 # ---------- scenes ----------
-# The README's top: the same script twice. "you" records the screen with Hideout's windows
+# The two-view film: the same script twice. "you" records the screen with Hideout's windows
 # capturable, which is what the presenter sees. "them" leaves Hideout as it ships and keeps
 # what Chrome shares, the frames the meeting sends to everyone else. scripts/demos/film
 # cuts the two together; events.txt has when each step happened.

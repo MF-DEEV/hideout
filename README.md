@@ -7,7 +7,7 @@
 
 Hideout is a macOS menu bar app for people who share their screen. When you start presenting, it turns on Do Not Disturb and hides the apps you'd rather nobody saw. While you share, it warns you if something private comes to the front. When you stop, everything comes back.
 
-<p align="center"><a href="docs/media/pov.mp4"><img src="docs/media/pov.gif" width="960" alt="Two views of one call. On your screen: a bank statement and a private note are open, Start Hideout hides them, covers the desktop icons and turns on Do Not Disturb, you present, and Hideout's controls open in the notch. Then what Alex, in the call, sees: only the meeting window, and nothing at the notch. Side by side, the same second on both screens. When you're done, everything comes back."></a></p>
+https://github.com/user-attachments/assets/1f97878c-9dd5-48ab-9d9e-5f7f4cb8131a
 
 Requires macOS 26 or newer. Free and open source under the MIT license. Website: [hideout-mac.vercel.app](https://hideout-mac.vercel.app)
 
@@ -72,7 +72,9 @@ Without Screen Recording, Hideout still hides whole apps and Start Hideout still
 
 Hideout sends nothing anywhere. Window titles stay in memory and never reach a log or a file. What Hideout changed is written to `~/Library/Application Support/Hideout/journal.json` as app and window IDs only, so it can undo it after a crash.
 
-Hideout's own windows are hidden from screen captures (`NSWindow.sharingType = .none`), so Chrome, Zoom and `screencapture` don't pick them up. While you share, they show counts, never app names.
+Hideout's own windows are hidden from screen captures (`NSWindow.sharingType = .none`), so Chrome, Zoom and `screencapture` don't pick them up. While you share, they show counts, never app names. Here is one call seen from both sides:
+
+<p align="center"><a href="docs/media/pov.mp4"><img src="docs/media/pov.gif" width="960" alt="Two views of one call. On your screen: a bank statement and a private note are open, Start Hideout hides them, covers the desktop icons and turns on Do Not Disturb, you present, and Hideout's controls open in the notch. Then what Alex, in the call, sees: only the meeting window, and nothing at the notch. Side by side, the same second on both screens. When you're done, everything comes back."></a></p>
 
 ## Limits
 

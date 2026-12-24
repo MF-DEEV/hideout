@@ -1,7 +1,7 @@
 {
   "name": "film",
   "version": "1.0.0",
-  "description": "The film at the top of the README",
+  "description": "The two-view film in the README",
   "repository": {},
   "license": "MIT",
   "engines": {

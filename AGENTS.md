@@ -22,6 +22,7 @@ Hideout (called Ghost until 2026-12-10) is a native macOS menu bar app that gets
 - 2026-12-11: #15 (site) and #16 (new look) merged; release v0.1.2 (build 15) on GitHub as the latest release, with the DMG; the site deployed from `main`. The Download buttons point at `releases/latest`, so GitHub must keep a non-prerelease release as latest.
 - 2026-12-11: 0.1.3: private apps hide by themselves when a share starts or Start Hideout is pressed (`hideWhenSharingStarts`, on by default, Settings → Curtain), before Do Not Disturb. The hide scene and the film were recorded again; the film's take now presses only ⌃⌥⌘G. The site is lighter on phones (no SVG line boil, grain or Lenis on touch screens, `svh` instead of `dvh`, ghosts move only while on screen). `make-focus-shortcuts.py` retries `shortcuts sign`, which fails now and then.
 - 2026-12-12: 0.1.4: the ghost's edges are no longer cut off (the canvas draws 20% past its frame, so the outline, a swinging magnifier or a jumping hat show), and the notch panel no longer loses its bottom outline (its content height arrives while the panel is opening, so the panel now moves through the animator instead of `setFrame(_:display:animate:)`, whose animation finished on the old height).
+- 2026-12-24: the README opens with a 45 second film led by the logo's ghost (attached to issue 21, see `docs/media/README.md`). The two-view film moved under Privacy.
 
 Read these before starting:
 
