@@ -5,6 +5,14 @@
   </picture>
 </h1>
 
+<p align="center">
+  <a href="https://github.com/MF-DEEV/hideout/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/download-DMG-454c56?style=flat-square&labelColor=24292f&logo=apple&logoColor=white"></a>
+  <img alt="macOS 26 or newer" src="https://img.shields.io/badge/macOS-26%2B-454c56?style=flat-square&labelColor=24292f">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-454c56?style=flat-square&labelColor=24292f&logo=swift&logoColor=white">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-454c56?style=flat-square&labelColor=24292f"></a>
+  <a href="#privacy"><img alt="Sends no data" src="https://img.shields.io/badge/data%20sent-none-454c56?style=flat-square&labelColor=24292f"></a>
+</p>
+
 Hideout is a macOS menu bar app for people who share their screen. When you start presenting, it turns on Do Not Disturb and hides the apps you'd rather nobody saw. While you share, it warns you if something private comes to the front. When you stop, everything comes back.
 
 https://github.com/user-attachments/assets/1f97878c-9dd5-48ab-9d9e-5f7f4cb8131a
