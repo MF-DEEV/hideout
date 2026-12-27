@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Keeps Hideout's own windows out of screen captures (`NSWindow.sharingType = .none`).
-/// On macOS 26.6.2 that hid them from ScreenCaptureKit, `screencapture`, Chrome and Zoom (M0).
+/// On macOS 26.6.2 that hid them from ScreenCaptureKit, `screencapture`, Chrome and Zoom.
 enum CapturePolicy {
     /// Debug builds launched with `-HideoutAllowCapture YES` stay capturable, for screenshots.
     static var allowsCapture: Bool {

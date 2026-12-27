@@ -24,7 +24,7 @@ Takes and frames go to `scripts/demos/out`, which git ignores.
 
 ## The film at the top
 
-The README opens with a 45 second film without sound. The ghost and the desk are drawn in code; the call in the middle uses the recordings from this folder. GitHub plays a video in a README only when it was uploaded as an attachment, so the file is attached to issue 21 and the README holds its link. It was uploaded while the repository was private. After making the repository public, open the README signed out, and if the film doesn't play, attach it again and change the link.
+The README opens with a 45 second film without sound. The ghost and the desk are drawn in code; the call in the middle uses the recordings from this folder. GitHub plays a video in a README only when it was uploaded as an attachment, so the file is attached to issue 21 and the README holds its link.
 
 ## The call from both sides
 

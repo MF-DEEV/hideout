@@ -1,4 +1,4 @@
-// M0 spike helper: move the mouse and click at global screen coordinates (top-left origin).
+// Move the mouse and click at global screen coordinates (top-left origin).
 // Usage: click <x> <y> [--move-only]
 import CoreGraphics
 import Foundation

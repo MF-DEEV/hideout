@@ -1,0 +1,16 @@
+name: Idea
+description: An app Hideout should notice, or something else it should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What happens today when you share your screen, and what you'd want instead.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Optional

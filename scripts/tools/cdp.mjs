@@ -1,5 +1,5 @@
-// M0 spike: drive spike/share-test.html in a Chrome started with --remote-debugging-port.
-// Usage: node spike/cdp.mjs <port> <start|tab|stop|state|frame|reload>
+// Drive scripts/tools/share-test.html in a Chrome started with --remote-debugging-port.
+// Usage: node scripts/tools/cdp.mjs <port> <start|tab|stop|state|frame|reload>
 // "start" clicks the Start button with a user gesture, so getDisplayMedia() is allowed.
 
 const [port = '9333', action = 'state'] = process.argv.slice(2);

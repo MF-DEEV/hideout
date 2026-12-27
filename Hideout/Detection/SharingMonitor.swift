@@ -4,7 +4,7 @@ import Observation
 import os
 
 /// Polls the system once a second, keeps the sharing session and tells Quiet what to do.
-/// M0 measured about 4 ms per poll and 0.2% CPU, so there's no need for anything event driven.
+/// Measured at about 4 ms per poll and 0.2% CPU, so there's no need for anything event driven.
 @Observable
 @MainActor
 final class SharingMonitor {

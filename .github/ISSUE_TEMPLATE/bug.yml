@@ -1,0 +1,33 @@
+name: Bug
+description: Hideout doesn't do what the README says
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead. Leave out private window titles.
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Sharing app
+      description: The app you shared from, and whether you shared a screen, a window or a tab
+      placeholder: Google Meet in Chrome 158, entire screen
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hideout version
+      description: Settings → About shows it
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: macOS version and Mac
+      placeholder: macOS 26.6.2, MacBook Pro with a notch
+    validations:
+      required: true

@@ -1,7 +1,7 @@
-// M0 spike, experiment 1: dump the window list and the process list once per interval.
+// Dump the window list and the process list once per interval.
 //
-// Build: swiftc -O spike/windowdump.swift -o spike/bin/windowdump
-// Usage: spike/bin/windowdump <out.jsonl> [seconds=10] [--interval 1.0] [--diff] [--quiet]
+// Build: swiftc -O scripts/tools/windowdump.swift -o scripts/tools/bin/windowdump
+// Usage: scripts/tools/bin/windowdump <out.jsonl> [seconds=10] [--interval 1.0] [--diff] [--quiet]
 //   seconds = 0 runs until Ctrl-C.
 //   --diff prints windows and processes that appear or disappear between ticks to stderr.
 //

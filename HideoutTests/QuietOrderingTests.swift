@@ -57,7 +57,7 @@ private func tempBox() -> JournalBox {
                 .appendingPathComponent("ghost-review-\(UUID().uuidString)/journal.json")))
 }
 
-/// Regression tests for the bugs the M2 review found. Each one failed before its fix.
+/// Regression tests for turning Focus on and off. Each one failed before its fix.
 @MainActor
 struct QuietOrderingTests {
     private let on = FocusShortcuts.onName

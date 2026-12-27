@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Drives a real Chrome screen share for end to end tests, without a call.
-# Starts a local server for spike/share-test.html and a separate Chrome profile (no sign-in)
+# Starts a local server for scripts/tools/share-test.html and a separate Chrome profile (no sign-in)
 # with flags that skip the system picker, then clicks Start or Stop over DevTools.
 # Usage: scripts/e2e-share.sh launch | start | stop | state | quit
 set -euo pipefail
@@ -13,7 +13,7 @@ chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 case "${1:-}" in
     launch)
         if ! curl -s -o /dev/null http://127.0.0.1:8765/share-test.html; then
-            (cd spike && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+            (cd scripts/tools && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
             sleep 1
         fi
         mkdir -p "$profile"
@@ -29,7 +29,7 @@ case "${1:-}" in
         exit 1
         ;;
     start | stop | state)
-        node spike/cdp.mjs $port "$1"
+        node scripts/tools/cdp.mjs $port "$1"
         ;;
     quit)
         pkill -f -- "--user-data-dir=$profile" || true

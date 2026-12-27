@@ -3,7 +3,7 @@ import Testing
 
 @testable import Hideout
 
-/// Regression tests for the bugs the M3 review found.
+/// Regression tests for hiding and restoring.
 struct CurtainRegressionTests {
     private func window(_ number: Int, pid: Int32 = 7, onScreen: Bool = true) -> WindowInfo {
         WindowInfo(

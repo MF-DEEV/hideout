@@ -25,7 +25,7 @@ struct MenuBarLabel: View {
 }
 
 /// Status line for the current state. While sharing it never names the app: until Teams is
-/// checked (M6), Hideout's own windows don't show what's being shared.
+/// checked, Hideout's own windows don't show what's being shared.
 enum HideoutStatus: Equatable {
     case off
     case watching
