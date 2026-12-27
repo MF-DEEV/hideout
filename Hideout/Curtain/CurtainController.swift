@@ -55,7 +55,7 @@ final class CurtainController {
             guard let running = NSRunningApplication(processIdentifier: app.pid) else { continue }
             let entry = RestoreJournal.HiddenApp(bundleID: app.bundleID, pid: app.pid)
             journal.update { $0.hiddenApps.append(entry) }
-            _ = running.hide()  // Returns false even when it works (M0).
+            _ = running.hide()  // Returns false even when it works.
             count += 1
         }
 

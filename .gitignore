@@ -13,12 +13,9 @@ Hideout.xcodeproj/
 *.mov
 *.mp4
 
-spike/dumps/
-spike/bin/
+scripts/tools/bin/
+scripts/tools/dumps/
 
-spike/focus/*.shortcut
-!spike/focus/*.unsigned.shortcut
-spike/notch-demo/.build/
 __pycache__/
 scripts/demos/out/
 !docs/media/*.mp4

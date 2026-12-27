@@ -67,7 +67,7 @@ final class DesktopCover {
     }
 
     /// Captures the Dock's `Wallpaper-*` window per display. `NSWorkspace.desktopImageURL`
-    /// returned a default picture on this Mac in M0, so it's not used.
+    /// returned a default picture in tests, so it's not used.
     private static func captureWallpapers() async -> [CGDirectDisplayID: CGImage] {
         guard CGPreflightScreenCaptureAccess() else { return [:] }
         do {

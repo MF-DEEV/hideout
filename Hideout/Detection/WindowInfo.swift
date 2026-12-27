@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// One entry of the window server's window list, in the shape the M0 fixtures use.
+/// One entry of the window server's window list, in the shape the test fixtures use.
 struct WindowInfo: Codable, Equatable, Sendable {
     var number: Int
     var ownerName: String

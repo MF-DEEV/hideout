@@ -7,7 +7,7 @@ import Testing
 
 @MainActor
 @Suite(.serialized)
-/// Regression tests from the M5 review. These open real windows briefly.
+/// Regression tests for the notch and Settings windows. These open real windows briefly.
 struct WindowRegressionTests {
     private func state() -> AppState {
         let name = "ghost-review-\(UUID().uuidString)"

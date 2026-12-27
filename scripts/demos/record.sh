@@ -39,15 +39,15 @@ fi
 mkdir -p "$out/takes" "$media"
 
 # ---------- helpers ----------
-click() { "$root/spike/bin/click" "$@"; }
-move() { "$root/spike/bin/click" "$1" "$2" --move-only; cur_x=$1 cur_y=$2; }
+click() { "$root/scripts/tools/bin/click" "$@"; }
+move() { "$root/scripts/tools/bin/click" "$1" "$2" --move-only; cur_x=$1 cur_y=$2; }
 cur_x=300 cur_y=900
 # Moves the pointer the way a hand does, eased over about half a second.
 glide() { # x y
     local x=$1 y=$2 fx=$cur_x fy=$cur_y n=20 i t
     for i in {1..$n}; do
         t=$(( i / (n * 1.0) )); t=$(( t * t * (3 - 2 * t) ))
-        "$root/spike/bin/click" $(( int(fx + (x - fx) * t) )) $(( int(fy + (y - fy) * t) )) --move-only
+        "$root/scripts/tools/bin/click" $(( int(fx + (x - fx) * t) )) $(( int(fy + (y - fy) * t) )) --move-only
         sleep 0.02
     done
     cur_x=$x cur_y=$y
@@ -142,9 +142,9 @@ prepare() {
     osascript -e 'tell application "Finder" to close every window' 2>/dev/null
 
     swiftc -O "$demos/stage.swift" -o "$out/stage" 2>/dev/null
-    mkdir -p "$root/spike/bin"
-    swiftc "$root/spike/click.swift" -o "$root/spike/bin/click" 2>/dev/null
-    swiftc "$root/spike/ax.swift" -o "$root/spike/bin/ax" 2>/dev/null
+    mkdir -p "$root/scripts/tools/bin"
+    swiftc "$root/scripts/tools/click.swift" -o "$root/scripts/tools/bin/click" 2>/dev/null
+    swiftc "$root/scripts/tools/ax.swift" -o "$root/scripts/tools/bin/ax" 2>/dev/null
     rm -rf "$scratch"; mkdir -p "$scratch"
     swift "$demos/make-assets.swift" "$scratch/docs" >/dev/null
     cp "$demos/assets/stage.png" "$scratch/stage.png"
@@ -369,7 +369,7 @@ scene_settings() {
     record settings 15 || return 1
     local pane
     for pane in General Detection Quiet Curtain Watch Permissions About; do
-        "$root/spike/bin/ax" press $(pgrep -x Hideout) "Hideout Settings" "$pane" >/dev/null 2>&1
+        "$root/scripts/tools/bin/ax" press $(pgrep -x Hideout) "Hideout Settings" "$pane" >/dev/null 2>&1
         sleep 1.9
     done
     waitRecord

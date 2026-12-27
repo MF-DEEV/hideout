@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/MF-DEEV/hideout/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/download-DMG-454c56?style=flat-square&labelColor=24292f&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/MF-DEEV/hideout/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/MF-DEEV/hideout/ci.yml?branch=main&style=flat-square&labelColor=24292f&label=CI"></a>
   <img alt="macOS 26 or newer" src="https://img.shields.io/badge/macOS-26%2B-454c56?style=flat-square&labelColor=24292f">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-454c56?style=flat-square&labelColor=24292f&logo=swift&logoColor=white">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-454c56?style=flat-square&labelColor=24292f"></a>
@@ -67,7 +68,7 @@ Without Screen Recording, Hideout still hides whole apps and Start Hideout still
 
 ## Install
 
-1. Download `Hideout-<version>.dmg` from Releases, open it and drag Hideout to Applications.
+1. Download `Hideout-<version>.dmg` from the [latest release](https://github.com/MF-DEEV/hideout/releases/latest), open it and drag Hideout to Applications.
 2. Hideout isn't notarized, so macOS blocks it the first time. Either go to System Settings → Privacy & Security and click Open Anyway, or run:
 
    ```sh
@@ -103,6 +104,8 @@ scripts/dmg.sh
 ```
 
 `signing.sh` creates a self-signed certificate once, so macOS keeps Hideout's permissions when you rebuild. `build.sh --install` builds, signs and installs to `/Applications`. `check.sh` lints, builds and runs the tests. `dmg.sh` packs the Release build.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the project layout, how to test a real share, and the macOS behavior the code works around. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version, and [SECURITY.md](SECURITY.md) says how to report a vulnerability.
 
 ## License
 

@@ -3,7 +3,7 @@ import Testing
 
 @testable import Hideout
 
-/// Regression tests from the M4 review.
+/// Regression tests for the warnings.
 struct WatchRegressionTests {
     /// A private app stays in front while its window title changes (new chat, next song, page title
     /// ticking). It's the same thing in front, so it should warn once, not on every title change.

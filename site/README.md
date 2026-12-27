@@ -42,4 +42,4 @@ vercel deploy --prod
 
 `vercel link` writes `dist/.vercel`, which the next build deletes along with the rest of `dist/`, so link again before each deploy. Check `vercel whoami` says mf-deev first: this project belongs on that account only. The address hideout-mac.vercel.app is a domain on the project, so each production deploy moves it along.
 
-The Download buttons point at the latest GitHub release. They work for visitors once the repository is public.
+The Download buttons point at the latest GitHub release.

@@ -1,5 +1,5 @@
-// M0 spike helper: inspect and press Accessibility elements of another app.
-// Build: swiftc spike/ax.swift -o spike/bin/ax
+// Inspect and press Accessibility elements of another app.
+// Build: swiftc scripts/tools/ax.swift -o scripts/tools/bin/ax
 // Usage:
 //   ax tree <pid> [windowTitleSubstring] [maxDepth=8]
 //   ax press <pid> <windowTitleSubstring> <buttonTitleOrDescription>
@@ -62,7 +62,7 @@ case "press":
     print("button not found")
     exit(1)
 case "center":
-    // Prints the screen center of the first element whose label contains the text, for spike/bin/click.
+    // Prints the screen center of the first element whose label contains the text, for scripts/tools/bin/click.
     guard a.count >= 5 else { exit(2) }
     for w in windows(of: pid, matching: a[3]) {
         if let el = find(w, where: { label($0).contains(a[4]) }) {
